@@ -6,7 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.with
+import androidx.compose.animation.togetherWith
 
 @OptIn(ExperimentalAnimationApi::class)
 val slideInAndSlideOutVerticallyWithFadeAnimation =
@@ -23,7 +23,7 @@ val slideInAndSlideOutVerticallyWithFadeAnimation =
                     durationMillis = 220,
                     delayMillis = 90,
                 ),
-        ) with fadeOut(
+        ) togetherWith fadeOut(
             animationSpec =
                 tween(
                     durationMillis = 220,
