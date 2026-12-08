@@ -92,7 +92,7 @@ internal class NetworkConnectorImpl(
 
     override suspend fun getMenuProductListByCafe(cafeUuid: String): ApiResult<ListServer<MenuProductServer>> =
         getData(
-            path = "v2/menu_product",
+            path = "v3/menu_product",
             parameters =
                 mapOf(
                     COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid,
@@ -257,7 +257,7 @@ internal class NetworkConnectorImpl(
         order: OrderV7PostServer,
     ): ApiResult<OrderCodeServer> =
         postData(
-            path = "v7/order",
+            path = "v8/order",
             body = order,
             token = token,
         )

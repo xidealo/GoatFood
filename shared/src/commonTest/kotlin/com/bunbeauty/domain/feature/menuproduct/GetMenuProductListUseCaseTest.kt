@@ -10,6 +10,7 @@ import com.bunbeauty.getCafe
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,6 +113,27 @@ class GetMenuProductListUseCaseTest {
             val resultMenuProductList = getMenuProductListUseCase()
 
             assertEquals(expectedList, resultMenuProductList)
+        }
+
+    @Test
+    fun `force refresh is passed to menu repository`() =
+        runTest {
+            everySuspend { getSelectedCafeUseCase() } returns getCafe(cafeUuid)
+            everySuspend {
+                menuProductRepo.getMenuProductList(
+                    cafeUuid = cafeUuid,
+                    forceRefresh = true,
+                )
+            } returns emptyList()
+
+            getMenuProductListUseCase(forceRefresh = true)
+
+            verifySuspend {
+                menuProductRepo.getMenuProductList(
+                    cafeUuid = cafeUuid,
+                    forceRefresh = true,
+                )
+            }
         }
 
     private fun getFakeMenuProduct(

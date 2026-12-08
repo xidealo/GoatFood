@@ -4,7 +4,10 @@ import com.bunbeauty.core.model.product.MenuProduct
 import kotlinx.coroutines.flow.Flow
 
 interface MenuProductRepo {
-    suspend fun getMenuProductList(cafeUuid: String): List<MenuProduct>
+    suspend fun getMenuProductList(
+        cafeUuid: String,
+        forceRefresh: Boolean = false,
+    ): List<MenuProduct>
 
     fun observeMenuProductList(): Flow<List<MenuProduct>>
 
