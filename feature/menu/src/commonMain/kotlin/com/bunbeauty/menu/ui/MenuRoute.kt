@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,13 +41,13 @@ fun MenuRoute(
     showInfoMessage: (String, Int) -> Unit,
 ) {
     val dataState by viewModel.dataState.collectAsStateWithLifecycle()
-    val hapticFeedback = LocalHapticFeedback.current
+    val hapticFeedback = rememberCategoryHapticFeedback()
 
     val onAction =
         remember(viewModel, hapticFeedback) {
             { action: MenuState.Action ->
                 if (action is MenuState.Action.OnCategoryClicked) {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 }
                 viewModel.onAction(action)
             }
@@ -63,9 +62,8 @@ fun MenuRoute(
         }
 
     LifecycleStartEffect(Unit) {
-        onAction(MenuState.Action.OnMenuStarted)
         onAction(MenuState.Action.StartLastOrderObservation)
-        onAction(MenuState.Action.RefreshDiscountAndFavorites)
+        onAction(MenuState.Action.RefreshMenu)
         onStopOrDispose {
             onAction(MenuState.Action.StopLastOrderObservation)
         }

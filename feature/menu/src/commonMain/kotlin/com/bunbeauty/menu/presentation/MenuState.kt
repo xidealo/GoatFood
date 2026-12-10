@@ -28,8 +28,6 @@ interface MenuState {
     sealed interface Action : BaseAction {
         data object OnRefreshClicked : Action
 
-        data object OnMenuStarted : Action
-
         data class OnCategoryClicked(
             val categoryItem: CategoryItem,
         ) : Action
@@ -62,7 +60,7 @@ interface MenuState {
 
         data object StopLastOrderObservation : Action
 
-        data object RefreshDiscountAndFavorites : Action
+        data object RefreshMenu : Action
 
         data object ScrollToTop : Action
     }

@@ -44,7 +44,7 @@ class MenuProductRepository(
                 isFromCache = true,
             )
         }
-        if (cachedCafeUuid != cafeUuid) {
+        if (forceRefresh || cachedCafeUuid != cafeUuid) {
             cache = null
             cachedCafeUuid = null
         }

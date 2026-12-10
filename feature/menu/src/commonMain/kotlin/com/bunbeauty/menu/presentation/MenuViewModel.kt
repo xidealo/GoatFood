@@ -85,6 +85,8 @@ class MenuViewModel(
     private var backgroundMenuRefreshJob: Job? = null
     private var orderObservationUuid: String? = null
     private var isAppReviewChecked = false
+    private var menuJob: Job? = null
+    private var skipNextStartRefresh = true
 
     init {
         getMenu()
@@ -104,7 +106,6 @@ class MenuViewModel(
     ) {
         when (action) {
             MenuState.Action.OnRefreshClicked -> getMenu(forceRefresh = true)
-            MenuState.Action.OnMenuStarted -> onMenuStarted()
             is MenuState.Action.OnCategoryClicked -> setCategory(action.categoryItem.uuid)
             is MenuState.Action.OnMenuPositionChanged -> onMenuPositionChanged(action.menuPosition)
             MenuState.Action.OnStartAutoScroll -> onStartAutoScroll()
@@ -116,7 +117,7 @@ class MenuViewModel(
             MenuState.Action.OnCartClicked -> onCartClicked()
             MenuState.Action.StartLastOrderObservation -> startLastOrderObservation()
             MenuState.Action.StopLastOrderObservation -> stopLastOrderObservation()
-            MenuState.Action.RefreshDiscountAndFavorites -> refreshDiscountAndFavoritesOnStart()
+            MenuState.Action.RefreshMenu -> refreshMenuOnStart()
             MenuState.Action.ScrollToTop -> scrollToTop()
         }
     }
@@ -203,6 +204,9 @@ class MenuViewModel(
     }
 
     private fun getMenu(forceRefresh: Boolean = false) {
+        if (menuJob?.isActive == true) {
+            return
+        }
         Logger.logD(MAIN_MENU_VIEW_MODEL_TAG, "getMenu")
         backgroundMenuRefreshJob?.cancel()
 
@@ -210,7 +214,7 @@ class MenuViewModel(
             copy(state = MenuState.DataState.State.LOADING)
         }
 
-        sharedScope.launchSafe(
+        menuJob = sharedScope.launchSafe(
             block = {
                 val time =
                     measureTime {
@@ -235,12 +239,6 @@ class MenuViewModel(
                 handleError(throwable)
             },
         )
-    }
-
-    private fun onMenuStarted() {
-        if (mutableDataState.value.state == MenuState.DataState.State.SUCCESS) {
-            startBackgroundMenuRefresh(refreshDelays = listOf(0L) + MENU_REFRESH_RETRY_DELAYS)
-        }
     }
 
     private fun startBackgroundMenuRefresh(refreshDelays: List<Long>) {
@@ -505,15 +503,12 @@ class MenuViewModel(
         favoritesItem: MenuItem.Favorites?,
     ): List<MenuItem> = listOfNotNull(discountItem, favoritesItem)
 
-    private fun refreshDiscountAndFavoritesOnStart() {
-        sharedScope.launchSafe(
-            block = {
-                refreshDiscountAndFavorites()
-            },
-            onError = { throwable ->
-                Logger.logE(MAIN_MENU_VIEW_MODEL_TAG, throwable.stackTraceToString())
-            },
-        )
+    private fun refreshMenuOnStart() {
+        if (skipNextStartRefresh) {
+            skipNextStartRefresh = false
+        } else if (mutableDataState.value.state == MenuState.DataState.State.SUCCESS) {
+            startBackgroundMenuRefresh(refreshDelays = listOf(0L) + MENU_REFRESH_RETRY_DELAYS)
+        }
     }
 
     private fun isCategorySelected(categoryUuid: String): Boolean =

@@ -104,6 +104,18 @@ class MenuViewModelTest {
         }
 
     @Test
+    fun `return to menu forces fresh menu request`() =
+        runTest {
+            setupMenu(lastDeliveredOrder = null)
+            val viewModel = createViewModel()
+
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+
+            assertEquals(1, menuProductInteractor.backgroundCallCount)
+        }
+
+    @Test
     fun `active last order does not create app review event`() =
         runTest {
             setupMenu(lastDeliveredOrder = null)
@@ -181,7 +193,8 @@ class MenuViewModelTest {
             val viewModel = createViewModel()
             runCurrent()
 
-            viewModel.onAction(MenuState.Action.OnMenuStarted)
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+            viewModel.onAction(MenuState.Action.RefreshMenu)
             runCurrent()
 
             assertEquals(1, menuProductInteractor.backgroundCallCount)
