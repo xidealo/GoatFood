@@ -63,6 +63,7 @@ fun MenuRoute(
         }
 
     LifecycleStartEffect(Unit) {
+        onAction(MenuState.Action.OnMenuStarted)
         onAction(MenuState.Action.StartLastOrderObservation)
         onAction(MenuState.Action.RefreshDiscountAndFavorites)
         onStopOrDispose {

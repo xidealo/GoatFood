@@ -79,6 +79,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.koin.test)
+                implementation(libs.ktor.client.mock)
 
                 implementation(kotlin("test"))
                 implementation(kotlin("test-common"))

@@ -7,6 +7,7 @@ import com.bunbeauty.core.domain.repo.RecommendationRepo
 import com.bunbeauty.getCartProduct
 import com.bunbeauty.getCategoryProduct
 import com.bunbeauty.getMenuProduct
+import com.bunbeauty.getMenuProductListResult
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
@@ -30,7 +31,7 @@ class GetRecommendationsUseCaseTest {
     fun `return empty list when has no recommendations`() =
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
-            everySuspend { getMenuProductListUseCase() } returns listOf()
+            everySuspend { getMenuProductListUseCase() } returns getMenuProductListResult()
             everySuspend { cartProductRepo.getCartProductList() } returns
                 listOf(
                     getCartProductWithCategory("1", "1"),
@@ -42,7 +43,7 @@ class GetRecommendationsUseCaseTest {
     fun `return empty list when has no menu products`() =
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
-            everySuspend { getMenuProductListUseCase() } returns listOf()
+            everySuspend { getMenuProductListUseCase() } returns getMenuProductListResult()
             everySuspend { cartProductRepo.getCartProductList() } returns listOf()
 
             val recommendations = getRecommendationsUseCase()
@@ -55,7 +56,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("2", "1"),
                 )
 
@@ -78,7 +79,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                 )
 
@@ -94,7 +95,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                     getMenuProductWithCategory("1", "2"),
                 )
@@ -117,7 +118,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                     getMenuProductWithCategory("2", "2"),
                 )
@@ -140,7 +141,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 3
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                     getMenuProductWithCategory("2", "2"),
                     getMenuProductWithCategory("3", "3"),
@@ -168,7 +169,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 4
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                     getMenuProductWithCategory("2", "2"),
                     getMenuProductWithCategory("3", "3"),
@@ -196,7 +197,7 @@ class GetRecommendationsUseCaseTest {
         runTest {
             everySuspend { recommendationRepository.getMaxVisibleCount() } returns 4
             everySuspend { getMenuProductListUseCase() } returns
-                listOf(
+                getMenuProductListResult(
                     getMenuProductWithCategory("1", "1"),
                     getMenuProductWithCategory("2", "2"),
                     getMenuProductWithCategory("3", "3"),

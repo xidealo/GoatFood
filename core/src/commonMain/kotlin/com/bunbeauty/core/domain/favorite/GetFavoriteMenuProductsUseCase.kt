@@ -21,7 +21,7 @@ class GetFavoriteMenuProductsUseCase(
         }
 
         val menuProductByUuid =
-            getMenuProductListUseCase().associateBy { menuProduct ->
+            getMenuProductListUseCase().menuProductList.associateBy { menuProduct ->
                 menuProduct.uuid
             }
 

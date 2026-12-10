@@ -3,6 +3,7 @@ package com.bunbeauty.shared.data.repository
 import com.bunbeauty.core.domain.repo.MenuProductRepo
 import com.bunbeauty.core.model.addition.AdditionGroup
 import com.bunbeauty.core.model.product.MenuProduct
+import com.bunbeauty.core.model.product.MenuProductListResult
 import com.bunbeauty.shared.data.dao.addition.IAdditionDao
 import com.bunbeauty.shared.data.dao.addition_group.IAdditionGroupDao
 import com.bunbeauty.shared.data.dao.category.ICategoryDao
@@ -16,6 +17,7 @@ import com.bunbeauty.shared.data.network.model.MenuProductServer
 import com.bunbeauty.shared.domain.mapFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class MenuProductRepository(
     private val networkConnector: NetworkConnector,
@@ -31,26 +33,48 @@ class MenuProductRepository(
 
     private var cachedCafeUuid: String? = null
 
-    override suspend fun getMenuProductList(cafeUuid: String): List<MenuProduct> {
+    override suspend fun getMenuProductList(
+        cafeUuid: String,
+        forceRefresh: Boolean,
+    ): MenuProductListResult {
         val cacheData = cache
-        if (cacheData != null && cachedCafeUuid == cafeUuid) {
-            return cacheData
+        if (!forceRefresh && cacheData != null && cachedCafeUuid == cafeUuid) {
+            return MenuProductListResult(
+                menuProductList = cacheData,
+                isFromCache = true,
+            )
         }
         if (cachedCafeUuid != cafeUuid) {
             cache = null
             cachedCafeUuid = null
         }
-        return getCacheOrListData(
-            isCacheValid = { cachedCafeUuid == cafeUuid },
-            onApiRequest = { networkConnector.getMenuProductListByCafe(cafeUuid) },
-            onLocalRequest = ::loadMenuProductListLocally,
-            onSaveLocally = ::saveMenuLocally,
-            serverToDomainModel = menuProductMapper::toMenuProduct,
-        ).also {
-            if (cache != null) {
-                cachedCafeUuid = cafeUuid
-            }
-        }
+        return networkConnector.getMenuProductListByCafe(cafeUuid).getListResult(
+            onError = {
+                loadMenuProductListLocally().let { menuProductList ->
+                    cache = menuProductList
+                    cachedCafeUuid = cafeUuid
+                    MenuProductListResult(
+                        menuProductList = menuProductList,
+                        isFromCache = true,
+                    )
+                }
+            },
+            onSuccess = { menuProductServerList ->
+                scope.launch {
+                    saveMenuLocally(menuProductServerList)
+                }
+                menuProductServerList
+                    .map(menuProductMapper::toMenuProduct)
+                    .let { menuProductList ->
+                        cache = menuProductList
+                        cachedCafeUuid = cafeUuid
+                        MenuProductListResult(
+                            menuProductList = menuProductList,
+                            isFromCache = false,
+                        )
+                    }
+            },
+        )
     }
 
     private suspend fun loadMenuProductListLocally(): List<MenuProduct> =
@@ -88,7 +112,7 @@ class MenuProductRepository(
         menuProductUuid: String,
         cafeUuid: String,
     ): MenuProduct? =
-        getMenuProductList(cafeUuid = cafeUuid).find { menuProduct ->
+        getMenuProductList(cafeUuid = cafeUuid).menuProductList.find { menuProduct ->
             menuProduct.uuid == menuProductUuid
         }
 

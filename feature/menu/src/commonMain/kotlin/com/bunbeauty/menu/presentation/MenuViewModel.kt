@@ -13,6 +13,7 @@ import com.bunbeauty.core.domain.discount.GetDiscountUseCase
 import com.bunbeauty.core.domain.favorite.GetFavoriteMenuProductsUseCase
 import com.bunbeauty.core.domain.menu_product.AddMenuProductUseCase
 import com.bunbeauty.core.domain.menu_product.IMenuProductInteractor
+import com.bunbeauty.core.domain.menu_product.MenuSectionListResult
 import com.bunbeauty.core.domain.order.GetLastDeliveredOrderUseCase
 import com.bunbeauty.core.domain.order.GetLastOrderUseCase
 import com.bunbeauty.core.domain.order.ObserveLastOrderUseCase
@@ -25,8 +26,10 @@ import com.bunbeauty.core.model.MenuItem
 import com.bunbeauty.core.model.mapper.toMenuItemList
 import com.bunbeauty.core.model.mapper.toMenuProductItem
 import com.bunbeauty.core.model.menu.MenuSection
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -34,6 +37,13 @@ import kotlinx.coroutines.launch
 import kotlin.time.measureTime
 
 private const val MAIN_MENU_VIEW_MODEL_TAG = "MenuViewModel"
+private val MENU_REFRESH_RETRY_DELAYS = listOf(15_000L, 30_000L, 60_000L)
+
+private data class MenuContent(
+    val menuSectionListResult: MenuSectionListResult,
+    val discountItem: MenuItem.Discount?,
+    val favoritesItem: MenuItem.Favorites?,
+)
 
 private fun Discount?.toMenuDiscountItem(): MenuItem.Discount? {
     val discount = this ?: return null
@@ -72,6 +82,7 @@ class MenuViewModel(
     private var currentMenuPosition = 0
 
     private var observeLastOrderJob: Job? = null
+    private var backgroundMenuRefreshJob: Job? = null
     private var orderObservationUuid: String? = null
     private var isAppReviewChecked = false
 
@@ -92,7 +103,8 @@ class MenuViewModel(
         dataState: MenuState.DataState,
     ) {
         when (action) {
-            MenuState.Action.OnRefreshClicked -> getMenu()
+            MenuState.Action.OnRefreshClicked -> getMenu(forceRefresh = true)
+            MenuState.Action.OnMenuStarted -> onMenuStarted()
             is MenuState.Action.OnCategoryClicked -> setCategory(action.categoryItem.uuid)
             is MenuState.Action.OnMenuPositionChanged -> onMenuPositionChanged(action.menuPosition)
             MenuState.Action.OnStartAutoScroll -> onStartAutoScroll()
@@ -170,7 +182,7 @@ class MenuViewModel(
         refreshSettingsUseCase()
         val discountItem = getDiscountUseCase().toMenuDiscountItem()
         val favoritesItem = toFavoritesMenuItem(loadFavoriteProductList())
-        val menuSectionList = menuProductInteractor.getMenuSectionList()
+        val menuSectionList = menuProductInteractor.getMenuSectionList().menuSectionList
 
         setState {
             copy(
@@ -190,8 +202,9 @@ class MenuViewModel(
         }
     }
 
-    private fun getMenu() {
+    private fun getMenu(forceRefresh: Boolean = false) {
         Logger.logD(MAIN_MENU_VIEW_MODEL_TAG, "getMenu")
+        backgroundMenuRefreshJob?.cancel()
 
         setState {
             copy(state = MenuState.DataState.State.LOADING)
@@ -201,35 +214,10 @@ class MenuViewModel(
             block = {
                 val time =
                     measureTime {
-                        val menuSectionList = menuProductInteractor.getMenuSectionList()
-                        val favoritesItem = toFavoritesMenuItem(loadFavoriteProductList())
-
-                        if (selectedCategoryUuid == null) {
-                            selectedCategoryUuid = menuSectionList.firstOrNull()?.category?.uuid
-                        }
-
-                        val discountItem =
-                            run {
-                                refreshSettingsUseCase()
-                                getDiscountUseCase().toMenuDiscountItem()
-                            }
-                        val menuItemList =
-                            buildMenuItemListPrefix(
-                                discountItem = discountItem,
-                                favoritesItem = favoritesItem,
-                            ) +
-                                menuSectionList.flatMap { menuSection ->
-                                    menuSection.toMenuItemList()
-                                }
-                        setState {
-                            copy(
-                                categoryItemList =
-                                    buildCategoryItemList(
-                                        menuSectionList = menuSectionList,
-                                    ),
-                                menuItemList = menuItemList,
-                                state = MenuState.DataState.State.SUCCESS,
-                            )
+                        val menuContent = loadMenuContent(forceRefresh = forceRefresh)
+                        applyMenuContent(menuContent = menuContent)
+                        if (menuContent.menuSectionListResult.isFromCache) {
+                            startBackgroundMenuRefresh(refreshDelays = MENU_REFRESH_RETRY_DELAYS)
                         }
                     }
                 analyticService.sendEvent(
@@ -247,6 +235,73 @@ class MenuViewModel(
                 handleError(throwable)
             },
         )
+    }
+
+    private fun onMenuStarted() {
+        if (mutableDataState.value.state == MenuState.DataState.State.SUCCESS) {
+            startBackgroundMenuRefresh(refreshDelays = listOf(0L) + MENU_REFRESH_RETRY_DELAYS)
+        }
+    }
+
+    private fun startBackgroundMenuRefresh(refreshDelays: List<Long>) {
+        if (backgroundMenuRefreshJob?.isActive == true) {
+            return
+        }
+        backgroundMenuRefreshJob =
+            sharedScope.launch {
+                refreshDelays.forEach { refreshDelay ->
+                    delay(refreshDelay)
+                    if (refreshMenuInBackground()) {
+                        return@launch
+                    }
+                }
+            }
+    }
+
+    private suspend fun refreshMenuInBackground(): Boolean =
+        try {
+            val menuContent = loadMenuContent(forceRefresh = true)
+            applyMenuContent(menuContent = menuContent)
+            !menuContent.menuSectionListResult.isFromCache
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (throwable: Throwable) {
+            Logger.logE(MAIN_MENU_VIEW_MODEL_TAG, throwable.stackTraceToString())
+            false
+        }
+
+    private suspend fun loadMenuContent(forceRefresh: Boolean): MenuContent {
+        val menuSectionListResult = menuProductInteractor.getMenuSectionList(forceRefresh = forceRefresh)
+        val favoritesItem = toFavoritesMenuItem(loadFavoriteProductList())
+        refreshSettingsUseCase()
+        val discountItem = getDiscountUseCase().toMenuDiscountItem()
+        return MenuContent(
+            menuSectionListResult = menuSectionListResult,
+            discountItem = discountItem,
+            favoritesItem = favoritesItem,
+        )
+    }
+
+    private fun applyMenuContent(menuContent: MenuContent) {
+        val menuSectionList = menuContent.menuSectionListResult.menuSectionList
+        if (menuSectionList.none { menuSection -> menuSection.category.uuid == selectedCategoryUuid }) {
+            selectedCategoryUuid = menuSectionList.firstOrNull()?.category?.uuid
+        }
+        val menuItemList =
+            buildMenuItemListPrefix(
+                discountItem = menuContent.discountItem,
+                favoritesItem = menuContent.favoritesItem,
+            ) +
+                menuSectionList.flatMap { menuSection ->
+                    menuSection.toMenuItemList()
+                }
+        setState {
+            copy(
+                categoryItemList = buildCategoryItemList(menuSectionList = menuSectionList),
+                menuItemList = menuItemList,
+                state = MenuState.DataState.State.SUCCESS,
+            )
+        }
     }
 
     private fun checkAppReview() {

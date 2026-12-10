@@ -11,7 +11,22 @@ import com.bunbeauty.core.model.payment_method.PaymentMethod
 import com.bunbeauty.core.model.payment_method.PaymentMethodName
 import com.bunbeauty.core.model.payment_method.SelectablePaymentMethod
 import com.bunbeauty.core.model.product.MenuProduct
+import com.bunbeauty.core.model.product.MenuProductListResult
 import kotlin.String
+
+fun getMenuProductListResult(
+    menuProductList: List<MenuProduct>,
+    isFromCache: Boolean = false,
+) = MenuProductListResult(
+    menuProductList = menuProductList,
+    isFromCache = isFromCache,
+)
+
+fun getMenuProductListResult(vararg menuProducts: MenuProduct) =
+    MenuProductListResult(
+        menuProductList = menuProducts.toList(),
+        isFromCache = false,
+    )
 
 fun getMenuProduct(
     uuid: String = "1",
