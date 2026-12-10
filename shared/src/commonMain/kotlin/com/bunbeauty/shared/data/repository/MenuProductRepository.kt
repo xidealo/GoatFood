@@ -31,12 +31,15 @@ class MenuProductRepository(
 
     private var cachedCafeUuid: String? = null
 
-    override suspend fun getMenuProductList(cafeUuid: String): List<MenuProduct> {
+    override suspend fun getMenuProductList(
+        cafeUuid: String,
+        forceRefresh: Boolean,
+    ): List<MenuProduct> {
         val cacheData = cache
-        if (cacheData != null && cachedCafeUuid == cafeUuid) {
+        if (!forceRefresh && cacheData != null && cachedCafeUuid == cafeUuid) {
             return cacheData
         }
-        if (cachedCafeUuid != cafeUuid) {
+        if (forceRefresh || cachedCafeUuid != cafeUuid) {
             cache = null
             cachedCafeUuid = null
         }

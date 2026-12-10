@@ -60,7 +60,7 @@ interface MenuState {
 
         data object StopLastOrderObservation : Action
 
-        data object RefreshDiscountAndFavorites : Action
+        data object RefreshMenu : Action
 
         data object ScrollToTop : Action
     }

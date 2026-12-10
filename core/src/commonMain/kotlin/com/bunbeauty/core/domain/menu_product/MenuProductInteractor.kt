@@ -11,9 +11,9 @@ class MenuProductInteractor(
     private val menuProductRepo: MenuProductRepo,
     private val getMenuProductListUseCase: GetMenuProductListUseCase,
 ) : IMenuProductInteractor {
-    override suspend fun getMenuSectionList(): List<MenuSection> =
+    override suspend fun getMenuSectionList(forceRefresh: Boolean): List<MenuSection> =
         withContext(Dispatchers.Default) {
-            getMenuProductListUseCase().let(::toMenuSectionList)
+            getMenuProductListUseCase(forceRefresh = forceRefresh).let(::toMenuSectionList)
         }
 
     override fun observeMenuProductByUuid(menuProductUuid: String): Flow<MenuProduct?> =

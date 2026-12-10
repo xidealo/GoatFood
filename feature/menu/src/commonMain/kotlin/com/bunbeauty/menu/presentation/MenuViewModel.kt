@@ -74,6 +74,8 @@ class MenuViewModel(
     private var observeLastOrderJob: Job? = null
     private var orderObservationUuid: String? = null
     private var isAppReviewChecked = false
+    private var menuJob: Job? = null
+    private var skipNextStartRefresh = true
 
     init {
         getMenu()
@@ -92,7 +94,7 @@ class MenuViewModel(
         dataState: MenuState.DataState,
     ) {
         when (action) {
-            MenuState.Action.OnRefreshClicked -> getMenu()
+            MenuState.Action.OnRefreshClicked -> getMenu(forceRefresh = true)
             is MenuState.Action.OnCategoryClicked -> setCategory(action.categoryItem.uuid)
             is MenuState.Action.OnMenuPositionChanged -> onMenuPositionChanged(action.menuPosition)
             MenuState.Action.OnStartAutoScroll -> onStartAutoScroll()
@@ -104,7 +106,7 @@ class MenuViewModel(
             MenuState.Action.OnCartClicked -> onCartClicked()
             MenuState.Action.StartLastOrderObservation -> startLastOrderObservation()
             MenuState.Action.StopLastOrderObservation -> stopLastOrderObservation()
-            MenuState.Action.RefreshDiscountAndFavorites -> refreshDiscountAndFavoritesOnStart()
+            MenuState.Action.RefreshMenu -> refreshMenuOnStart()
             MenuState.Action.ScrollToTop -> scrollToTop()
         }
     }
@@ -190,18 +192,23 @@ class MenuViewModel(
         }
     }
 
-    private fun getMenu() {
+    private fun getMenu(forceRefresh: Boolean = false) {
+        if (menuJob?.isActive == true) {
+            return
+        }
         Logger.logD(MAIN_MENU_VIEW_MODEL_TAG, "getMenu")
 
         setState {
             copy(state = MenuState.DataState.State.LOADING)
         }
 
-        sharedScope.launchSafe(
+        menuJob = sharedScope.launchSafe(
             block = {
                 val time =
                     measureTime {
-                        val menuSectionList = menuProductInteractor.getMenuSectionList()
+                        val menuSectionList = menuProductInteractor.getMenuSectionList(
+                            forceRefresh = forceRefresh,
+                        )
                         val favoritesItem = toFavoritesMenuItem(loadFavoriteProductList())
 
                         if (selectedCategoryUuid == null) {
@@ -450,15 +457,12 @@ class MenuViewModel(
         favoritesItem: MenuItem.Favorites?,
     ): List<MenuItem> = listOfNotNull(discountItem, favoritesItem)
 
-    private fun refreshDiscountAndFavoritesOnStart() {
-        sharedScope.launchSafe(
-            block = {
-                refreshDiscountAndFavorites()
-            },
-            onError = { throwable ->
-                Logger.logE(MAIN_MENU_VIEW_MODEL_TAG, throwable.stackTraceToString())
-            },
-        )
+    private fun refreshMenuOnStart() {
+        if (skipNextStartRefresh) {
+            skipNextStartRefresh = false
+        } else {
+            getMenu(forceRefresh = true)
+        }
     }
 
     private fun isCategorySelected(categoryUuid: String): Boolean =

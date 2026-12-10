@@ -30,6 +30,7 @@ import com.bunbeauty.core.model.order.OrderStatus
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -98,6 +99,20 @@ class MenuViewModelTest {
         }
 
     @Test
+    fun `return to menu forces fresh menu request`() =
+        runTest {
+            setupMenu(lastDeliveredOrder = null)
+            val viewModel = createViewModel()
+
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+
+            verifySuspend(mode = VerifyMode.exactly(1)) {
+                menuProductInteractor.getMenuSectionList(forceRefresh = true)
+            }
+        }
+
+    @Test
     fun `active last order does not create app review event`() =
         runTest {
             setupMenu(lastDeliveredOrder = null)
@@ -108,7 +123,7 @@ class MenuViewModelTest {
         }
 
     private suspend fun setupMenu(lastDeliveredOrder: LightOrder?) {
-        everySuspend { menuProductInteractor.getMenuSectionList() } returns emptyList()
+        everySuspend { menuProductInteractor.getMenuSectionList(forceRefresh = any()) } returns emptyList()
         everySuspend { settingsRepo.refreshSettings() } returns null
         everySuspend { getDiscountUseCase() } returns null
         everySuspend { orderRepo.getLastOrderByUserUuidLocalFirst() } returns null
