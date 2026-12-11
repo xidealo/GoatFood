@@ -11,14 +11,9 @@ interface GetSelectedCafeUseCase {
 class GetSelectedCafeUseCaseImpl(
     private val cafeRepo: CafeRepo,
     private val getCafeListUseCase: GetCafeListUseCase,
-    private val isPickupEnabledFromCafeUseCase: IsPickupEnabledFromCafeUseCase,
 ) : GetSelectedCafeUseCase {
     override suspend operator fun invoke(): Cafe {
         val cafeList = getCafeListUseCase().ifEmpty { throw EmptyCafeListException() }
-        return cafeRepo.getSelectedCafeByUserAndCityUuid()
-            ?: cafeList.firstOrNull { cafe ->
-                isPickupEnabledFromCafeUseCase(cafeUuid = cafe.uuid)
-            }
-            ?: cafeList.first()
+        return cafeRepo.getSelectedCafeByUserAndCityUuid() ?: cafeList.first()
     }
 }

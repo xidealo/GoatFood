@@ -27,11 +27,15 @@ internal fun interactorModule() =
         single<ICityInteractor> {
             CityInteractor(
                 cityRepo = get(),
+                cafeRepo = get(),
+                menuProductRepo = get(),
             )
         }
         single {
             CityInteractor(
                 cityRepo = get(),
+                cafeRepo = get(),
+                menuProductRepo = get(),
             )
         }
         single<ICartProductInteractor> {

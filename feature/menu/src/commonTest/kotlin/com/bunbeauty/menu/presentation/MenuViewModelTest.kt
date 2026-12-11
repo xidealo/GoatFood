@@ -10,6 +10,8 @@ import com.bunbeauty.core.domain.favorite.GetFavoriteMenuProductsUseCase
 import com.bunbeauty.core.domain.menu_product.AddMenuProductUseCase
 import com.bunbeauty.core.domain.menu_product.GetMenuProductListUseCase
 import com.bunbeauty.core.domain.menu_product.IMenuProductInteractor
+import com.bunbeauty.core.domain.menu_product.MenuSectionListResult
+import com.bunbeauty.core.model.product.MenuProduct
 import com.bunbeauty.core.domain.order.GetLastDeliveredOrderUseCase
 import com.bunbeauty.core.domain.order.GetLastOrderUseCase
 import com.bunbeauty.core.domain.order.LightOrderMapper
@@ -30,14 +32,17 @@ import com.bunbeauty.core.model.order.OrderStatus
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
-import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -48,7 +53,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MenuViewModelTest {
-    private val menuProductInteractor = mock<IMenuProductInteractor>()
+    private val menuProductInteractor = FakeMenuProductInteractor()
     private val cartProductRepo = mock<CartProductRepo>()
     private val getNewTotalCostUseCase = mock<GetNewTotalCostUseCase>()
     private val getCartProductCountUseCase = mock<GetCartProductCountUseCase>()
@@ -107,9 +112,7 @@ class MenuViewModelTest {
             viewModel.onAction(MenuState.Action.RefreshMenu)
             viewModel.onAction(MenuState.Action.RefreshMenu)
 
-            verifySuspend(mode = VerifyMode.exactly(1)) {
-                menuProductInteractor.getMenuSectionList(forceRefresh = true)
-            }
+            assertEquals(1, menuProductInteractor.backgroundCallCount)
         }
 
     @Test
@@ -122,8 +125,89 @@ class MenuViewModelTest {
             assertTrue(viewModel.events.value.isEmpty())
         }
 
-    private suspend fun setupMenu(lastDeliveredOrder: LightOrder?) {
-        everySuspend { menuProductInteractor.getMenuSectionList(forceRefresh = any()) } returns emptyList()
+    @Test
+    fun `cached menu retries in background after 15 30 and 60 seconds without visible errors`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            setupMenu(
+                lastDeliveredOrder = null,
+                initialMenuResult = cachedMenuResult(),
+                backgroundMenuResults = listOf(cachedMenuResult(), cachedMenuResult(), cachedMenuResult()),
+            )
+            val viewModel = createViewModel()
+            runCurrent()
+
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+            assertEquals(listOf(false), menuProductInteractor.forceRefreshCalls)
+
+            advanceTimeBy(14_999)
+            runCurrent()
+            assertEquals(0, menuProductInteractor.backgroundCallCount)
+
+            advanceTimeBy(1)
+            runCurrent()
+            assertEquals(1, menuProductInteractor.backgroundCallCount)
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+
+            advanceTimeBy(30_000)
+            runCurrent()
+            assertEquals(2, menuProductInteractor.backgroundCallCount)
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+
+            advanceTimeBy(60_000)
+            runCurrent()
+            assertEquals(3, menuProductInteractor.backgroundCallCount)
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+
+            advanceTimeBy(120_000)
+            runCurrent()
+            assertEquals(3, menuProductInteractor.backgroundCallCount)
+        }
+
+    @Test
+    fun `successful background refresh stops remaining retries`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            setupMenu(
+                lastDeliveredOrder = null,
+                initialMenuResult = cachedMenuResult(),
+                backgroundMenuResults = listOf(cachedMenuResult(), networkMenuResult()),
+            )
+            val viewModel = createViewModel()
+            runCurrent()
+
+            advanceTimeBy(45_000)
+            runCurrent()
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+
+            advanceTimeBy(120_000)
+            runCurrent()
+            assertEquals(2, menuProductInteractor.backgroundCallCount)
+        }
+
+    @Test
+    fun `returning to menu starts silent forced refresh`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            setupMenu(lastDeliveredOrder = null)
+            val viewModel = createViewModel()
+            runCurrent()
+
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+            viewModel.onAction(MenuState.Action.RefreshMenu)
+            runCurrent()
+
+            assertEquals(1, menuProductInteractor.backgroundCallCount)
+            assertEquals(MenuState.DataState.State.SUCCESS, viewModel.dataState.value.state)
+        }
+
+    private suspend fun setupMenu(
+        lastDeliveredOrder: LightOrder?,
+        initialMenuResult: MenuSectionListResult = networkMenuResult(),
+        backgroundMenuResults: List<MenuSectionListResult> = listOf(networkMenuResult()),
+    ) {
+        menuProductInteractor.initialMenuResult = initialMenuResult
+        menuProductInteractor.backgroundMenuResults = backgroundMenuResults
         everySuspend { settingsRepo.refreshSettings() } returns null
         everySuspend { getDiscountUseCase() } returns null
         everySuspend { orderRepo.getLastOrderByUserUuidLocalFirst() } returns null
@@ -173,6 +257,14 @@ class MenuViewModelTest {
         )
     }
 
+    private fun networkMenuResult() =
+        MenuSectionListResult(
+            menuSectionList = emptyList(),
+            isFromCache = false,
+        )
+
+    private fun cachedMenuResult() = networkMenuResult().copy(isFromCache = true)
+
     private fun lightOrder(status: OrderStatus) =
         LightOrder(
             uuid = "order-uuid",
@@ -180,4 +272,24 @@ class MenuViewModelTest {
             code = "01",
             dateTime = DateTime(Date(1, 2, 3), Time(20, 20)),
         )
+
+    private class FakeMenuProductInteractor : IMenuProductInteractor {
+        var initialMenuResult = MenuSectionListResult(menuSectionList = emptyList(), isFromCache = false)
+        var backgroundMenuResults = listOf(initialMenuResult)
+        val forceRefreshCalls = mutableListOf<Boolean>()
+
+        val backgroundCallCount: Int
+            get() = forceRefreshCalls.count { it }
+
+        override suspend fun getMenuSectionList(forceRefresh: Boolean): MenuSectionListResult {
+            forceRefreshCalls += forceRefresh
+            return if (forceRefresh) {
+                backgroundMenuResults[(backgroundCallCount - 1).coerceAtMost(backgroundMenuResults.lastIndex)]
+            } else {
+                initialMenuResult
+            }
+        }
+
+        override fun observeMenuProductByUuid(menuProductUuid: String): Flow<MenuProduct?> = emptyFlow()
+    }
 }
