@@ -7,9 +7,11 @@ import com.bunbeauty.core.model.addition.AdditionGroup
 import com.bunbeauty.core.model.category.Category
 import com.bunbeauty.core.model.product.MenuProduct
 import com.bunbeauty.getCafe
+import com.bunbeauty.getMenuProductListResult
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,7 +40,7 @@ class GetMenuProductListUseCaseTest {
                     menuProduct3,
                 )
             everySuspend { getSelectedCafeUseCase() } returns getCafe(cafeUuid)
-            everySuspend { menuProductRepo.getMenuProductList(cafeUuid) } returns initialList
+            everySuspend { menuProductRepo.getMenuProductList(cafeUuid) } returns getMenuProductListResult(initialList)
             val expectedList =
                 listOf(
                     menuProduct1,
@@ -47,7 +49,7 @@ class GetMenuProductListUseCaseTest {
 
             val resultMenuProductList = getMenuProductListUseCase()
 
-            assertEquals(expectedList, resultMenuProductList)
+            assertEquals(expectedList, resultMenuProductList.menuProductList)
         }
 
     @Test
@@ -85,7 +87,7 @@ class GetMenuProductListUseCaseTest {
                     menuProduct2,
                 )
             everySuspend { getSelectedCafeUseCase() } returns getCafe(cafeUuid)
-            everySuspend { menuProductRepo.getMenuProductList(cafeUuid) } returns initialList
+            everySuspend { menuProductRepo.getMenuProductList(cafeUuid) } returns getMenuProductListResult(initialList)
 
             val updatedMenuProduct1 =
                 getFakeMenuProduct(
@@ -111,7 +113,28 @@ class GetMenuProductListUseCaseTest {
 
             val resultMenuProductList = getMenuProductListUseCase()
 
-            assertEquals(expectedList, resultMenuProductList)
+            assertEquals(expectedList, resultMenuProductList.menuProductList)
+        }
+
+    @Test
+    fun `force refresh is passed to menu repository`() =
+        runTest {
+            everySuspend { getSelectedCafeUseCase() } returns getCafe(cafeUuid)
+            everySuspend {
+                menuProductRepo.getMenuProductList(
+                    cafeUuid = cafeUuid,
+                    forceRefresh = true,
+                )
+            } returns getMenuProductListResult()
+
+            getMenuProductListUseCase(forceRefresh = true)
+
+            verifySuspend {
+                menuProductRepo.getMenuProductList(
+                    cafeUuid = cafeUuid,
+                    forceRefresh = true,
+                )
+            }
         }
 
     private fun getFakeMenuProduct(

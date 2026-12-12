@@ -26,7 +26,6 @@ fun cafeModule() =
             GetSelectedCafeUseCaseImpl(
                 cafeRepo = get(),
                 getCafeListUseCase = get(),
-                isPickupEnabledFromCafeUseCase = get(),
             )
         }
         factory {

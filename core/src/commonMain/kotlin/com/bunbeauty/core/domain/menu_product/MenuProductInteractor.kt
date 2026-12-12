@@ -11,9 +11,13 @@ class MenuProductInteractor(
     private val menuProductRepo: MenuProductRepo,
     private val getMenuProductListUseCase: GetMenuProductListUseCase,
 ) : IMenuProductInteractor {
-    override suspend fun getMenuSectionList(): List<MenuSection> =
+    override suspend fun getMenuSectionList(forceRefresh: Boolean): MenuSectionListResult =
         withContext(Dispatchers.Default) {
-            getMenuProductListUseCase().let(::toMenuSectionList)
+            val result = getMenuProductListUseCase(forceRefresh = forceRefresh)
+            MenuSectionListResult(
+                menuSectionList = toMenuSectionList(result.menuProductList),
+                isFromCache = result.isFromCache,
+            )
         }
 
     override fun observeMenuProductByUuid(menuProductUuid: String): Flow<MenuProduct?> =

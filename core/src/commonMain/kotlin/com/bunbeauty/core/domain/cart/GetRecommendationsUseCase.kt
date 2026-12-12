@@ -23,7 +23,7 @@ class GetRecommendationsUseCase(
         val maxVisibleCount = recommendationRepository.getMaxVisibleCount()
 
         val recommendationProductList =
-            getMenuProductListUseCase().filter { menuProduct ->
+            getMenuProductListUseCase().menuProductList.filter { menuProduct ->
                 menuProduct.isRecommended
             }
 

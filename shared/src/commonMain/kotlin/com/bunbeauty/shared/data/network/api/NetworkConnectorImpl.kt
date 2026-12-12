@@ -66,7 +66,7 @@ import kotlinx.coroutines.flow.Flow
 import org.koin.core.component.KoinComponent
 
 private const val COMMON_TIMEOUT = 7000L
-private const val FORCE_UPDATE_TIMEOUT = 5000L
+private const val MENU_LOADING_TIMEOUT = 5000L
 
 internal class NetworkConnectorImpl(
     private val client: HttpClient,
@@ -81,7 +81,7 @@ internal class NetworkConnectorImpl(
         getData(
             path = "force_update_version",
             parameters = mapOf(COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid),
-            timeout = FORCE_UPDATE_TIMEOUT,
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getCategoryList(): ApiResult<ListServer<CategoryServer>> =
@@ -92,24 +92,27 @@ internal class NetworkConnectorImpl(
 
     override suspend fun getMenuProductListByCafe(cafeUuid: String): ApiResult<ListServer<MenuProductServer>> =
         getData(
-            path = "v2/menu_product",
+            path = "v3/menu_product",
             parameters =
                 mapOf(
                     COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid,
                     CAFE_UUID_PARAMETER to cafeUuid,
                 ),
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getCityList(): ApiResult<ListServer<CityServer>> =
         getData(
             path = "city",
             parameters = mapOf(COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid),
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getCafeListByCityUuid(cityUuid: String): ApiResult<ListServer<CafeListItemServer>> =
         getData(
             path = "v3/cafe/list",
             parameters = hashMapOf(CITY_UUID_PARAMETER to cityUuid),
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getStreetListByCityUuid(cityUuid: String): ApiResult<ListServer<StreetServer>> =
@@ -122,6 +125,7 @@ internal class NetworkConnectorImpl(
         getData(
             path = "discount",
             parameters = mapOf(COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid),
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getSuggestions(
@@ -195,7 +199,7 @@ internal class NetworkConnectorImpl(
                 buildRequest(
                     path = "v2/client/last_order",
                     token = token,
-                    timeout = COMMON_TIMEOUT,
+                    timeout = MENU_LOADING_TIMEOUT,
                 )
             }
         }
@@ -204,6 +208,7 @@ internal class NetworkConnectorImpl(
         getData(
             path = "client/settings",
             token = token,
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     override suspend fun getPaymentMethodList(): ApiResult<ListServer<PaymentMethodServer>> =
@@ -229,6 +234,7 @@ internal class NetworkConnectorImpl(
             path = "v2/client/favorite",
             parameters = mapOf(COMPANY_UUID_PARAMETER to companyUuidProvider.companyUuid),
             token = token,
+            timeout = MENU_LOADING_TIMEOUT,
         )
 
     // POST
@@ -257,7 +263,7 @@ internal class NetworkConnectorImpl(
         order: OrderV7PostServer,
     ): ApiResult<OrderCodeServer> =
         postData(
-            path = "v7/order",
+            path = "v8/order",
             body = order,
             token = token,
         )
