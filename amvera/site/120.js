@@ -1,2 +1,2 @@
-"use strict";(globalThis.webpackChunkwebApp=globalThis.webpackChunkwebApp||[]).push([[120],{120:e=>{e.exports=function(){throw new Error("ws does not work in the browser. Browser clients must use the native WebSocket object")}}}]);
+"use strict";(globalThis.webpackChunkwebApp=globalThis.webpackChunkwebApp||[]).push([[120],{120(e){e.exports=function(){throw new Error("ws does not work in the browser. Browser clients must use the native WebSocket object")}}}]);
 //# sourceMappingURL=120.js.map
