@@ -71,6 +71,16 @@ kotlin {
                 implementation(compose.uiTooling)
             }
         }
+        val androidDeviceTest by getting {
+            dependencies {
+                implementation(project.dependencies.platform(libs.compose.bom))
+                implementation(compose.components.resources)
+                implementation(libs.compose.ui.test.junit4)
+                implementation(libs.compose.ui.test.manifest)
+                implementation(libs.androidx.test.junit)
+                implementation(libs.androidx.test.runner)
+            }
+        }
     }
 }
 
