@@ -181,8 +181,7 @@ fun commonPlayConfig(playPublisherExtension: PlayPublisherExtension) {
     with(playPublisherExtension) {
         track.set("production")
         defaultToAppBundles.set(true)
-        userFraction.set(0.99)
         serviceAccountCredentials.set(file("google-play-api-key.json"))
-        releaseStatus.set(ReleaseStatus.IN_PROGRESS)
+        releaseStatus.set(ReleaseStatus.COMPLETED)
     }
 }
