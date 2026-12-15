@@ -2,6 +2,7 @@ package com.bunbeauty.shared.di
 
 import com.bunbeauty.auth.domain.UpdateNotificationUseCase
 import com.bunbeauty.core.OpenExternalSource
+import com.bunbeauty.core.appVersionQualifier
 import com.bunbeauty.core.buildVersionQualifier
 import com.bunbeauty.core.domain.link.GetLinkListUseCase
 import com.bunbeauty.core.domain.review.AppReviewManager
@@ -44,6 +45,12 @@ actual fun platformModule() =
         single { NetworkUtil() }
         factory { OpenExternalSource() }
         single(isDebugQualifier) { Platform.isDebugBinary }
+        single(appVersionQualifier) {
+            platform.Foundation.NSBundle.mainBundle
+                .infoDictionary
+                ?.get("CFBundleShortVersionString")
+                .toString()
+        }
         single(buildVersionQualifier) {
             platform.Foundation.NSBundle.mainBundle
                 .infoDictionary

@@ -1,5 +1,6 @@
 package com.bunbeauty.profile.di
 
+import com.bunbeauty.core.appVersionQualifier
 import com.bunbeauty.core.buildVersionQualifier
 import com.bunbeauty.profile.presentation.profile.ProfileViewModel
 import com.bunbeauty.profile.presentation.settings.SettingsViewModel
@@ -12,6 +13,7 @@ fun profileFeatureModule() =
             ProfileViewModel(
                 observeTokenUseCase = get(),
                 getLinkListUseCase = get(),
+                appVersion = get(appVersionQualifier),
                 buildVersion = get(buildVersionQualifier),
             )
         }
