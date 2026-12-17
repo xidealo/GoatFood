@@ -72,6 +72,7 @@ import com.bunbeauty.core.domain.payment.GetPaymentMethodListUseCase
 import com.bunbeauty.core.domain.payment.GetSelectablePaymentMethodListUseCase
 import com.bunbeauty.core.domain.payment.GetSelectedPaymentMethodUseCase
 import com.bunbeauty.core.domain.payment.SavePaymentMethodUseCase
+import com.bunbeauty.core.domain.review.AppReviewManager
 import com.bunbeauty.core.domain.settings.ObserveSettingsUseCase
 import com.bunbeauty.core.domain.settings.UpdateEmailUseCase
 import com.bunbeauty.core.domain.splash.CheckOneCityUseCase
@@ -266,6 +267,8 @@ class IosComponent : KoinComponent {
     fun provideUpdateNotificationPermissionUseCase(): UpdateNotificationPermissionUseCase = get()
 
     fun provideNotificationNavigation(): NotificationNavigation = get()
+
+    fun provideAppReviewManager(): AppReviewManager = get()
 
     fun provideSyncNotificationSubscriptionUseCase(): SyncNotificationSubscriptionUseCase = get()
 
