@@ -6,5 +6,5 @@
 //  Run: ./gradlew syncIosVersion
 //
 
-APP_VERSION = 3.2.5
-APP_BUILD = 325
+APP_VERSION = 3.2.6
+APP_BUILD = 326
