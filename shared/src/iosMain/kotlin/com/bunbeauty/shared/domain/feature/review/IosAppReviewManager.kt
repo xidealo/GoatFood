@@ -8,10 +8,11 @@ import com.bunbeauty.analytic.event.review.AppReviewRequestEvent
 import com.bunbeauty.core.Logger
 import com.bunbeauty.core.domain.review.AppReviewManager
 import com.bunbeauty.core.domain.review.AppReviewSource
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import platform.Foundation.NSDate
 import platform.Foundation.NSUserDefaults
+import platform.posix.time
 
 private const val APP_REVIEW_LOG_TAG = "AppReviewManager"
 private const val LAUNCH_STAGE = "launch"
@@ -26,7 +27,9 @@ class IosAppReviewManager(
     private val storage = IosAppReviewStorage()
     private val requestMutex = Mutex()
     private var launcher: ((AppReviewSource) -> Boolean)? = null
-    private val currentTimeSeconds: () -> Long = { NSDate().timeIntervalSince1970.toLong() }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private val currentTimeSeconds: () -> Long = { time(null) }
 
     fun register(launcher: (AppReviewSource) -> Boolean) {
         this.launcher = launcher
