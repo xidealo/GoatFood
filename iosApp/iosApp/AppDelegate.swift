@@ -9,6 +9,7 @@ import FirebaseCore
 import FirebaseMessaging
 import Foundation
 import shared
+import StoreKit
 import SwiftUI
 
 class AppDelegate: NSObject, UIApplicationDelegate {
@@ -36,6 +37,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         Messaging.messaging().delegate = self
         syncNewsSubscription()
         syncNotificationPermission()
+        configureAppReview()
 
         return true
     }
@@ -63,6 +65,35 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func syncNewsSubscription() {
         iosComponent.provideSyncNotificationSubscriptionUseCase().invoke { _ in }
+    }
+
+    private func configureAppReview() {
+        guard let manager = iosComponent.provideAppReviewManager() as? IosAppReviewManager else { return }
+        manager.register { _ in StoreReviewLauncher.request() }
+    }
+
+    private enum StoreReviewLauncher {
+        static func request() -> Bool {
+            if Thread.isMainThread {
+                return requestReview()
+            }
+            return DispatchQueue.main.sync {
+                requestReview()
+            }
+        }
+
+        private static func requestReview() -> Bool {
+            guard let windowScene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive }) else { return false }
+
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: windowScene)
+            } else {
+                SKStoreReviewController.requestReview(in: windowScene)
+            }
+            return true
+        }
     }
 
     private func handleNotificationOpen(userInfo: [AnyHashable: Any]) {

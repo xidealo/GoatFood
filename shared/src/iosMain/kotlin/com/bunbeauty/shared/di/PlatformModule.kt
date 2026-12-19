@@ -2,6 +2,7 @@ package com.bunbeauty.shared.di
 
 import com.bunbeauty.auth.domain.UpdateNotificationUseCase
 import com.bunbeauty.core.OpenExternalSource
+import com.bunbeauty.core.appVersionQualifier
 import com.bunbeauty.core.buildVersionQualifier
 import com.bunbeauty.core.domain.link.GetLinkListUseCase
 import com.bunbeauty.core.domain.review.AppReviewManager
@@ -17,7 +18,7 @@ import com.bunbeauty.shared.data.createFoodDeliveryDatabase
 import com.bunbeauty.shared.data.network.logger.IosNetworkErrorLogger
 import com.bunbeauty.shared.data.network.logger.NetworkErrorLogger
 import com.bunbeauty.shared.domain.feature.notification.NotificationPermissionRequester
-import com.bunbeauty.shared.domain.feature.review.NoOpAppReviewManager
+import com.bunbeauty.shared.domain.feature.review.IosAppReviewManager
 import org.koin.dsl.module
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -39,11 +40,24 @@ actual fun platformModule() =
             )
         }
         single { NotificationPermissionRequester() }
-        single<AppReviewManager> { NoOpAppReviewManager() }
+        single {
+            IosAppReviewManager(
+                analyticService = get(),
+            )
+        }
+        single<AppReviewManager> {
+            get<IosAppReviewManager>()
+        }
         single(flavorQualifier) { targetName }
         single { NetworkUtil() }
         factory { OpenExternalSource() }
         single(isDebugQualifier) { Platform.isDebugBinary }
+        single(appVersionQualifier) {
+            platform.Foundation.NSBundle.mainBundle
+                .infoDictionary
+                ?.get("CFBundleShortVersionString")
+                .toString()
+        }
         single(buildVersionQualifier) {
             platform.Foundation.NSBundle.mainBundle
                 .infoDictionary

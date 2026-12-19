@@ -2,6 +2,7 @@ package com.bunbeauty.shared.di
 
 import com.bunbeauty.auth.domain.UpdateNotificationUseCase
 import com.bunbeauty.core.OpenExternalSource
+import com.bunbeauty.core.appVersionQualifier
 import com.bunbeauty.core.buildVersionQualifier
 import com.bunbeauty.core.domain.link.GetLinkListUseCase
 import com.bunbeauty.core.domain.review.AppReviewManager
@@ -38,6 +39,7 @@ actual fun platformModule() =
         single<NetworkErrorLogger> { JsNetworkErrorLogger() }
         factory { OpenExternalSource() }
         single(isDebugQualifier) { false }
+        single(appVersionQualifier) { "3.1.2" }
         single(buildVersionQualifier) { 312L }
         factory {
             GetLinkListUseCase(

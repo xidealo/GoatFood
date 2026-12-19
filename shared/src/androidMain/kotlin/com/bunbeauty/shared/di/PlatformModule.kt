@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo
 import android.os.Build
 import com.bunbeauty.auth.domain.UpdateNotificationUseCase
 import com.bunbeauty.core.OpenExternalSource
+import com.bunbeauty.core.appVersionQualifier
 import com.bunbeauty.core.buildVersionQualifier
 import com.bunbeauty.core.domain.link.GetLinkListUseCase
 import com.bunbeauty.core.domain.review.AppReviewManager
@@ -33,6 +34,10 @@ actual fun platformModule() =
         }
         single {
             UuidGenerator()
+        }
+        single(appVersionQualifier) {
+            val context = get<Context>()
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
         }
         single(buildVersionQualifier) {
             val context = get<Context>()

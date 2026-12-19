@@ -1,6 +1,5 @@
 package com.bunbeauty.profile.presentation.profile
 
-import com.bunbeauty.core.Constants.VERSION_DIVIDER
 import com.bunbeauty.core.base.SharedStateViewModel
 import com.bunbeauty.core.domain.auth.ObserveTokenUseCase
 import com.bunbeauty.core.domain.link.GetLinkListUseCase
@@ -11,6 +10,7 @@ import kotlinx.coroutines.flow.collectLatest
 class ProfileViewModel(
     private val observeTokenUseCase: ObserveTokenUseCase,
     private val getLinkListUseCase: GetLinkListUseCase,
+    appVersion: String,
     buildVersion: Long,
 ) : SharedStateViewModel<ProfileState.DataState, ProfileState.Action, ProfileState.Event>(
         initDataState =
@@ -19,7 +19,7 @@ class ProfileViewModel(
                 linkList = listOf(),
                 isShowAboutAppBottomSheet = false,
                 isShowFeedbackBottomSheet = false,
-                appVersion = buildVersion.toString().toCharArray().joinToString(VERSION_DIVIDER),
+                appVersion = formatAppVersion(appVersion = appVersion, buildVersion = buildVersion),
             ),
     ) {
     private var observeTokenJob: Job? = null
@@ -166,3 +166,8 @@ class ProfileViewModel(
         }
     }
 }
+
+internal fun formatAppVersion(
+    appVersion: String,
+    buildVersion: Long,
+) = "$appVersion ($buildVersion)"
