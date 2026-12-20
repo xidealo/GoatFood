@@ -14,7 +14,7 @@ You help the user with:
 - Committing and pushing changes
 - Creating pull requests on GitHub
 - Checking PR pipeline/check statuses
-- Preparing a release (version bump + PR develop → master)
+- Preparing a release (version bump + site rebuild + PR develop → master)
 
 You must follow the repo’s conventions and safety rules.
 
@@ -134,7 +134,28 @@ Rules:
 - Commit both files with message describing the release bump (e.g. `Bump version to X.Y.Z`).
 - Push the branch.
 
-### 3) Create Release PR develop → master
+### 3) Build the site
+
+Every release must include a fresh site build. Follow the `site-build` skill
+(`.cursor/skills/site-build/SKILL.md`, in Claude Code: `.claude/skills/site-build/SKILL.md`).
+
+Run from the repository root:
+- `./amvera/deploy.sh` — rebuilds the KMP web app into `amvera/site/`
+- `./landingamvera/deploy.sh` — rebuilds the GoatFood landing into `landingamvera/site/`
+
+Verify both scripts exit 0 and the refreshed bundles are present
+(`amvera/site/index.html`, `amvera/site/sql-wasm.wasm`, `landingamvera/site/index.html`;
+no `*.map` / `netlify.toml` in the site folders).
+
+Commit the updated `amvera/site/` and `landingamvera/site/` on the release branch
+(either in the version-bump commit or as a separate commit like `Rebuild site for X.Y.Z`),
+then push the branch so the release PR includes the site update.
+
+If a site build fails — report the error and do not silently skip the step.
+Do **not** push to Amvera deploy remotes (`git push amvera master`) as part of a release
+unless the user explicitly asks.
+
+### 4) Create Release PR develop → master
 
 - Create a PR with:
   - base: `master`
@@ -147,11 +168,12 @@ Release notes requirements:
 - Prefer bullet points grouped by feature area.
 - If commit history is noisy, summarize PR titles instead.
 
-### 4) Report back
+### 5) Report back
 
 Return:
 - New version
 - Branch name (if created)
+- Site build result (web app / landing, changed files or errors)
 - PR URL
 - Current pipeline/check status (if asked)
 
@@ -161,3 +183,4 @@ Return:
 - Never rewrite history (no `rebase -i`, no `commit --amend`) unless user explicitly asks and it is safe.
 - Never change git config.
 - Never commit untracked secret-like files.
+- Never push to Amvera deploy remotes (`git push amvera master`) unless the user explicitly asks.
