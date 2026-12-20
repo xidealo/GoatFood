@@ -1,24 +1,42 @@
 @layer base {
   * {
-    @apply border-border;
+    border-color: var(--gf-line);
   }
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
 
   body {
-    @apply antialiased;
-    background: hsl(var(--bb-ink));
-    color: hsl(var(--bb-paper));
-    font-family: var(--app-font-sans);
+    background: var(--gf-surface);
+    color: var(--gf-text);
+    font-family: var(--gf-font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    min-width: 0;
+  }
+
+  #root {
+    min-height: 100dvh;
   }
 
   button,
   a,
   input,
-  textarea {
+  textarea,
+  summary {
     font: inherit;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    cursor: pointer;
   }
 
   button,
@@ -26,13 +44,22 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-    outline: 2px solid hsl(var(--bb-accent));
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--gf-accent-strong);
     outline-offset: 4px;
   }
 
+  :where(.gf-dark, .gf-final, .gf-footer, .gf-header, .gf-hero-shell) :where(a, button, summary):focus-visible {
+    outline-color: var(--gf-accent-on-dark);
+  }
+
   ::selection {
-    background: hsl(var(--bb-lime));
-    color: hsl(var(--bb-ink));
+    background: var(--gf-accent);
+    color: var(--gf-dark-surface);
   }
 }

@@ -1,101 +1,117 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowRight, Check, ChevronDown, Menu, Plus, X } from 'lucide-react';
-import { Route, Switch, useLocation, Router as WouterRouter, Link } from 'wouter';import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  MapPin,
+  Menu,
+  X,
+} from 'lucide-react';
+import { Link, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
+
 import { ErrorBoundary } from '@/components/error-boundary';
-import { Toaster } from '@/components/ui/toaster';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { HomeHero } from '@/components/home-hero';
+import { useExperienceMotion } from '@/hooks/use-experience-motion';
 import NotFound from '@/pages/not-found';
 import LegalDocumentPage from '@/pages/legal-document';
 import { getLegalDocument } from '@/content/legal';
 
-const queryClient = new QueryClient();
-
 const faqs = [
-  ['Что такое GoatFood?', 'GoatFood – платформа для приёма заказов. У кафе своё мобильное приложение и при необходимости сайт. Заказы приходят администратору в отдельное приложение.'],
-  ['Как заказывает гость?', 'Через ваше приложение в App Store и Google Play или через сайт. Меню с фото, доставка или самовывоз – как настроите на смене.'],
-  ['Как подключиться?', 'Оставьте заявку, и мы созвонимся на 20 минут. После этого соберём первую версию меню и запустим её в течение нескольких рабочих дней.'],
-  ['Какая комиссия за заказ?', 'Платформа берёт 3% с заказа. Никаких скрытых платежей, платы за установку или длинных контрактов.'],
-  ['В каких регионах вы работаете?', 'Работаем в Тверской, Московской и Ярославской областях — от Твери и Москвы до Ярославля и городов вокруг.'],
-  ['Сколько стоит разработать приложение для доставки еды?', 'Запуск и разработка под ваш бренд бесплатны. Вы платите только комиссию 3% с заказа — без абонентской платы и платы за установку.'],
-  ['Чем GoatFood отличается от агрегаторов вроде Яндекс Еды?', 'У вас своё приложение и сайт под вашим брендом, без высокой комиссии агрегатора. Гость заказывает напрямую у вас, а не через чужой маркетплейс.'],
-  ['Нужно ли маленькому кафе своё приложение?', 'Да, если хотите свою доставку или самовывоз без комиссии агрегатора. Даже небольшому кафе удобно принимать заказы в своём приложении и вести их в CRM администратора.'],
+  {
+    question: 'Что получает ресторан?',
+    answer:
+      'Мобильное приложение для iOS и Android, сайт для заказов и приложение администратора. Всё оформляется под бренд вашего ресторана или кафе и работает как единая система.',
+  },
+  {
+    question: 'Это разработка приложения с нуля?',
+    answer:
+      'Нет. GoatFood — готовая платформа, которую мы настраиваем под ваш бренд. Поэтому не нужно оплачивать долгую разработку с нуля: мы брендируем продукт, добавляем меню и настраиваем сценарии заказа.',
+  },
+  {
+    question: 'Сколько стоит запуск и использование?',
+    answer:
+      'Запуск — без отдельной платы, абонентской платы нет. Основная модель — комиссия 3% с заказа. Первый месяц — за наш счёт. Состав запуска и возможные дополнительные работы согласуем до старта.',
+  },
+  {
+    question: 'Сколько занимает запуск?',
+    answer:
+      'Первую версию меню собираем в течение нескольких рабочих дней после получения материалов. Сроки публикации мобильных приложений дополнительно зависят от модерации App Store и Google Play.',
+  },
+  {
+    question: 'Можно подключить только самовывоз?',
+    answer:
+      'Да. Можно включить только самовывоз, только доставку или оба варианта. Режим можно менять под загрузку кухни и наличие курьеров, а ожидаемое время доставки гость увидит при оформлении заказа.',
+  },
+  {
+    question: 'Чем GoatFood отличается от агрегатора?',
+    answer:
+      'GoatFood — ваш собственный канал продаж, а не маркетплейс. Гость заказывает напрямую у вас через приложение или сайт под вашим брендом, а заказ попадает администратору ресторана.',
+  },
 ];
 
 const geoRegions = [
   {
     title: 'Тверская область',
-    label: 'домашний регион',
-    tone: 'lime' as const,
-    cities: ['Тверь', 'Ржев', 'Торжок', 'Вышний Волочёк', 'Кимры', 'Конаково', 'Бологое', 'Удомля', 'Осташков', 'Бежецк', 'Кашин', 'Лихославль'],
+    cities:
+      'Тверь, Ржев, Торжок, Вышний Волочёк, Кимры, Конаково, Бологое, Удомля, Осташков, Бежецк, Кашин и Лихославль.',
   },
   {
-    title: 'Московская область и Москва',
-    label: 'столичный регион',
-    tone: 'paper' as const,
-    cities: ['Москва', 'Химки', 'Мытищи', 'Балашиха', 'Подольск', 'Красногорск', 'Одинцово', 'Люберцы', 'Королёв', 'Домодедово', 'Щёлково', 'Сергиев Посад', 'Клин', 'Дмитров'],
+    title: 'Москва и Московская область',
+    cities:
+      'Москва, Химки, Мытищи, Балашиха, Подольск, Красногорск, Одинцово, Люберцы, Королёв, Домодедово, Щёлково, Сергиев Посад, Клин и Дмитров.',
   },
   {
     title: 'Ярославская область',
-    label: 'золотое кольцо',
-    tone: 'paper' as const,
-    cities: ['Ярославль', 'Рыбинск', 'Переславль-Залесский', 'Тутаев', 'Углич', 'Ростов', 'Гаврилов-Ям', 'Данилов'],
+    cities:
+      'Ярославль, Рыбинск, Переславль-Залесский, Тутаев, Углич, Ростов, Гаврилов-Ям и Данилов.',
   },
 ];
 
 function Logo() {
-  return <span className="bb-logo" aria-label="GoatFood"><span className="bb-logo-mark">g.</span><span className="bb-logo-word">GoatFood</span></span>;
-}
-
-function PhonePreview() {
   return (
-    <div className="bb-stage" aria-label="Предпросмотр мобильного меню GoatFood" data-testid="preview-phone">
-      <div className="bb-orbit" />
-      <img
-        className="bb-guest-screen"
-        src="/guest-menu.png"
-        alt="Меню гостя в мобильном приложении GoatFood"
-      />
-      <div className="bb-floating-tag"><span>ваш бренд</span>в кармане</div>
-    </div>
+    <span className="gf-logo" aria-label="GoatFood">
+      <span className="gf-logo-mark" aria-hidden="true">g.</span>
+      <span className="gf-logo-word">GoatFood</span>
+    </span>
   );
 }
 
-function AdminPreview() {
-  return (
-    <div className="bb-admin-stage" aria-label="Приложение администратора GoatFood" data-testid="preview-dashboard">
-      <img className="bb-admin-screen bb-admin-phone-back" src="/admin-orders.png" alt="Список заказов в приложении администратора" />
-      <img className="bb-admin-screen bb-admin-phone-front" src="/admin-order.png" alt="Карточка заказа в приложении администратора" />
-      <div className="bb-floating-tag bb-admin-tag"><span>приложение</span>админа</div>
-    </div>
-  );
-}
+type ContactModalProps = {
+  onClose: () => void;
+};
 
 const LEAD_URL = 'https://api.web3forms.com/submit';
-const LEAD_ERROR = 'Не удалось отправить. Попробуйте ещё раз';
+const LEAD_ERROR = 'Не удалось отправить заявку. Попробуйте ещё раз или напишите на shavl.mark@yandex.ru.';
 
-function ContactModal({ onClose }: { onClose: () => void }) {
+function ContactModal({ onClose }: ContactModalProps) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
+
     if (!accessKey) {
       setError(LEAD_ERROR);
       return;
     }
+
     const data = {
       access_key: accessKey,
       subject: 'Заявка GoatFood',
       name: (form.elements.namedItem('name') as HTMLInputElement).value,
       contact: (form.elements.namedItem('contact') as HTMLInputElement).value,
       email: (form.elements.namedItem('email') as HTMLInputElement).value,
-      message: (form.elements.namedItem('message') as HTMLTextAreaElement).value,
+      restaurant: (form.elements.namedItem('restaurant') as HTMLInputElement).value,
     };
+
     setSending(true);
     setError(null);
+
     try {
       const response = await fetch(LEAD_URL, {
         method: 'POST',
@@ -103,10 +119,12 @@ function ContactModal({ onClose }: { onClose: () => void }) {
         body: JSON.stringify(data),
       });
       const result = (await response.json().catch(() => null)) as { success?: boolean } | null;
+
       if (!response.ok || !result?.success) {
         setError(LEAD_ERROR);
         return;
       }
+
       setSent(true);
     } catch {
       setError(LEAD_ERROR);
@@ -114,163 +132,507 @@ function ContactModal({ onClose }: { onClose: () => void }) {
       setSending(false);
     }
   };
+
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    nameRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
   }, [onClose]);
-  useEffect(() => { nameRef.current?.focus(); }, []);
+
   return (
-    <div className="bb-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="bb-modal bb-card-dark" role="dialog" aria-modal="true" aria-labelledby="contact-title" aria-describedby={sent ? undefined : 'contact-intro'}>
-        <button className="bb-modal-close" onClick={onClose} aria-label="Закрыть форму" data-testid="button-close-contact"><X size={20} /></button>
-        {sent ? <div className="bb-success" role="status"><strong>Заявка отправлена</strong><span>Спасибо! Мы напишем вам в течение рабочего дня, чтобы назначить короткий разговор.</span></div> : <>
-          <span className="bb-section-label">поговорим о вашем кафе</span>
-          <h2 id="contact-title" className="bb-display">Запустим<br /><span className="bb-lime">ваше меню</span></h2>
-          <p id="contact-intro">Расскажите о кафе – покажем, как GoatFood будет выглядеть именно для вас.</p>
-          <form className="bb-form" onSubmit={submit}>
-            <label htmlFor="contact-name">Имя<input ref={nameRef} id="contact-name" className="bb-input" name="name" placeholder="Как к вам обращаться?" required data-testid="input-contact-name" /></label>
-            <label htmlFor="contact-contact">Контакт<input id="contact-contact" className="bb-input" name="contact" placeholder="Телефон или Telegram" required data-testid="input-contact-contact" /></label>
-            <label htmlFor="contact-email">Почта<input id="contact-email" className="bb-input" name="email" type="email" placeholder="hello@mail.ru" required data-testid="input-contact-email" /></label>
-            <label htmlFor="contact-message">О кафе<textarea id="contact-message" className="bb-input" name="message" rows={3} placeholder="Название и город" data-testid="input-contact-message" /></label>
-            {error ? <p className="bb-form-error" role="alert">{error}</p> : null}
-            <button className="bb-button bb-button-primary" type="submit" disabled={sending} data-testid="button-submit-contact">{sending ? 'Отправляем…' : <>Отправить заявку <ArrowRight size={16} /></>}</button>
-          </form>
-        </>}
+    <div
+      className="gf-modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        ref={dialogRef}
+        className="gf-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="contact-title"
+        aria-describedby="contact-intro"
+      >
+        <button className="gf-modal-close" type="button" onClick={onClose} aria-label="Закрыть форму">
+          <X size={20} aria-hidden="true" />
+        </button>
+
+        {sent ? (
+          <div className="gf-success" role="status">
+            <h2 id="contact-title">Заявка отправлена</h2>
+            <p id="contact-intro">
+              Спасибо! Мы свяжемся с вами в течение рабочего дня, чтобы обсудить ваш ресторан и показать GoatFood.
+            </p>
+            <button className="gf-button gf-button-primary" type="button" onClick={onClose}>
+              Закрыть
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="gf-modal-kicker">Знакомство на 20 минут</p>
+            <h2 id="contact-title">Обсудим ваш ресторан</h2>
+            <p id="contact-intro" className="gf-modal-intro">
+              Расскажите о заведении — покажем, как могут выглядеть ваши приложение и сайт.
+            </p>
+
+            <form className="gf-form" onSubmit={submit}>
+              <label htmlFor="contact-name">
+                Ваше имя
+                <input
+                  ref={nameRef}
+                  id="contact-name"
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Как к вам обращаться?"
+                  required
+                />
+              </label>
+              <label htmlFor="contact-restaurant">
+                Ресторан и город
+                <input
+                  id="contact-restaurant"
+                  name="restaurant"
+                  autoComplete="organization"
+                  placeholder="Например, Густопаб, Тверь"
+                  required
+                />
+              </label>
+              <label htmlFor="contact-contact">
+                Телефон или Telegram
+                <input
+                  id="contact-contact"
+                  name="contact"
+                  placeholder="Как с вами связаться?"
+                  required
+                />
+              </label>
+              <label htmlFor="contact-email">
+                Почта <span>необязательно</span>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="hello@mail.ru"
+                />
+              </label>
+
+              {error ? <p className="gf-form-error" role="alert">{error}</p> : null}
+
+              <button className="gf-button gf-button-primary" type="submit" disabled={sending}>
+                {sending ? 'Отправляем…' : 'Отправить заявку'}
+                {!sending && <ArrowRight size={17} aria-hidden="true" />}
+              </button>
+              <p className="gf-form-consent">
+                Нажимая кнопку, вы соглашаетесь с <Link href="/privacy-policy">политикой конфиденциальности</Link>.
+              </p>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const openContact = () => { setModalOpen(true); setMenuOpen(false); };
-  useEffect(() => {
-    document.body.style.overflow = modalOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [modalOpen]);
-  return (
-    <main className="bb-page">
-      <div className="bb-container">
-        <header className="bb-header">
-          <a className="bb-logo" href="#top" data-testid="link-home"><Logo /></a>
-          <nav className={`bb-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Основная навигация">
-            <a href="#product" onClick={() => setMenuOpen(false)} data-testid="link-product">Продукт</a>
-            <a href="#conditions" onClick={() => setMenuOpen(false)} data-testid="link-conditions">Условия</a>
-            <a href="#geo" onClick={() => setMenuOpen(false)} data-testid="link-geo">География</a>
-            <a href="#faq" onClick={() => setMenuOpen(false)} data-testid="link-faq">Вопросы</a>
-          </nav>
-          <button className="bb-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Открыть меню" aria-expanded={menuOpen} data-testid="button-mobile-menu"><Menu size={22} /></button>
-          <button className="bb-header-cta" onClick={openContact} data-testid="button-header-contact">Обсудить запуск <ArrowDownRight size={15} /></button>
-        </header>
-      </div>
+type HeaderProps = {
+  onContact: () => void;
+};
 
-      <section className="bb-container bb-hero" id="top">
-        <div className="bb-hero-grid">
-          <div>
-            <div className="bb-eyebrow bb-reveal">своё приложение и сайт доставки еды для кафе</div>
-            <h1 className="bb-display bb-reveal bb-delay-1">Кафе,<br />которое <em>заказывают</em><br />с телефона</h1>
-            <p className="bb-lede bb-reveal bb-delay-2">GoatFood – мобильное приложение для доставки еды и сайт под брендом вашего кафе. Работаем в Тверской, Московской и Ярославской областях: гость заказывает у вас, администратор ведёт заказ в CRM.</p>
-            <div className="bb-hero-actions bb-reveal bb-delay-3"><button className="bb-button bb-button-primary" onClick={openContact} data-testid="button-hero-contact">Запустить GoatFood <ArrowRight size={16} /></button><a className="bb-button bb-button-ghost" href="#product" data-testid="link-hero-product">Посмотреть как это работает <ArrowDownRight size={17} /></a></div>
-            <p className="bb-small-note">приложение для гостя ·  CRM приложение для администратора</p>
-            <p className="bb-store-links">
-              <a href="https://apps.apple.com/ru/developer/mark-shavlovskiy/id1651086345" target="_blank" rel="noreferrer" data-testid="link-app-store">App Store</a>
-              <a href="https://play.google.com/store/apps/developer?id=xIdealo&hl=ru" target="_blank" rel="noreferrer" data-testid="link-google-play">Google Play</a>
-              <a href="https://play.google.com/store/apps/details?id=com.bunbeauty.fooddeliveryadmin&hl=ru" target="_blank" rel="noreferrer" data-testid="link-admin-app">Приложение админа</a>
+function Header({ onContact }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+  const openContact = () => {
+    setMenuOpen(false);
+    onContact();
+  };
+
+  return (
+    <header className="gf-header">
+      <div className="gf-container gf-header-inner">
+        <a href="#top" className="gf-logo-link" onClick={closeMenu} aria-label="GoatFood — на главную">
+          <Logo />
+        </a>
+
+        <nav id="main-navigation" className={`gf-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Основная навигация">
+          <a href="#features" onClick={closeMenu}>Возможности</a>
+          <a href="#how-it-works" onClick={closeMenu}>Как запуститься</a>
+          <a href="#pricing" onClick={closeMenu}>Стоимость</a>
+          <a href="#faq" onClick={closeMenu}>Вопросы</a>
+          <button className="gf-button gf-button-primary gf-mobile-contact" type="button" onClick={openContact}>
+            Обсудить запуск
+          </button>
+        </nav>
+
+        <div className="gf-header-actions">
+          <button className="gf-header-contact" type="button" onClick={openContact}>
+            Обсудить запуск <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <button
+            className="gf-menu-toggle"
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-expanded={menuOpen}
+            aria-controls="main-navigation"
+          >
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+type HomeProps = {
+  onContact: () => void;
+};
+
+function Home({ onContact }: HomeProps) {
+  const pageRef = useRef<HTMLElement>(null);
+  useExperienceMotion(pageRef);
+
+  return (
+    <main className="gf-page" ref={pageRef}>
+      <Header onContact={onContact} />
+      <div className="gf-scroll-progress" aria-hidden="true" />
+
+      <HomeHero onContact={onContact} />
+
+      <section className="gf-dark gf-section gf-product-section" id="product" aria-labelledby="product-title">
+        <span className="gf-anchor-alias" id="features" aria-hidden="true" />
+        <div className="gf-container">
+          <div className="gf-section-head">
+            <h2 id="product-title">Всё для прямых заказов — в одной системе</h2>
+            <p>
+              Приложение и сайт под вашим брендом для гостей, CRM для вашей команды.
+              От выбора блюд до выдачи заказа все работают в едином процессе.
             </p>
           </div>
-          <AdminPreview />
-        </div>
-      </section>
 
-      <section className="bb-product bb-section bb-on-lime" id="product">
-        <div className="bb-container">
-          <div className="bb-product-intro"><div><span className="bb-section-label">01 / продукт</span><h2 className="bb-display bb-section-heading">Не просто меню<br /><em>Новый ритм кафе</em></h2></div><p>Статусы, стоп-лист и время доставки – гость видит это в момент заказа</p></div>
-          <div className="bb-feature-layout">
-            <div className="bb-feature-list">
-              <article className="bb-feature"><span className="bb-feature-number">01</span><h3>Статусы под контролем</h3><p>Администратор ведёт заказ от нового до готов. Гость не звонит «ну что там»</p></article>
-              <article className="bb-feature"><span className="bb-feature-number">02</span><h3>Стоп-лист без сюрпризов</h3><p>Скрыли позицию – её нельзя заказать. Никто не купит то, чего уже нет</p></article>
-              <article className="bb-feature"><span className="bb-feature-number">03</span><h3>Режим под смену</h3><p>Доставка, самовывоз или оба. Курьеры не вышли – оставляете только самовывоз. Время доставки крутите от загрузки заведения, гость видит его при оформлении заказа</p></article>
-            </div>
-            <PhonePreview />
-          </div>
-        </div>
-      </section>
+          <div className="gf-product-grid">
+            <article className="gf-product-item">
+              <div className="gf-product-media gf-phone-media">
+                <img
+                  src="/guest-menu.png"
+                  alt="Категории, блюда и корзина в мобильном приложении ресторана"
+                  width="461"
+                  height="1024"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="gf-product-copy">
+                <p className="gf-product-role">iOS и Android</p>
+                <h3>Приложение под вашим брендом</h3>
+                <ul className="gf-check-list">
+                  <li><Check size={17} aria-hidden="true" /> Ваши название, логотип и фирменные цвета</li>
+                  <li><Check size={17} aria-hidden="true" /> Понятное меню с фотографиями и ценами</li>
+                  <li><Check size={17} aria-hidden="true" /> Доставка или самовывоз на выбор</li>
+                  <li><Check size={17} aria-hidden="true" /> Актуальный статус без звонка администратору</li>
+                </ul>
+              </div>
+            </article>
 
-      <section className="bb-conditions bb-section bb-on-dark" id="conditions">
-        <div className="bb-container">
-          <span className="bb-section-label">02 / условия</span>
-          <h2 className="bb-display bb-section-heading">Платите только<br />когда <em>зарабатываете</em></h2>
-          <div className="bb-condition-grid">
-            <div className="bb-commission-card bb-card-lime"><span className="bb-label">КОМИССИЯ С ЗАКАЗА</span><div className="bb-commission"><strong>3</strong><span>%</span></div></div>
-            <div className="bb-condition-copy bb-card-dark"><h3>Честная модель<br />для живого бизнеса</h3><p>Никаких абонентских платежей, платы за запуск и обязательств на год. GoatFood растёт вместе с вашим кафе.</p><div className="bb-checks"><span><i /><Check size={13} /> Бесплатный запуск</span><span><i /><Check size={13} /> Поддержка 24/7</span></div></div>
-            <div className="bb-band bb-card-paper"><strong>Первый месяц – за наш счёт</strong><span>Проверим всё на реальных заказах</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bb-geo bb-section bb-on-dark" id="geo">
-        <div className="bb-container">
-          <span className="bb-section-label">03 / география</span>
-          <h2 className="bb-display bb-section-heading">Работаем в Тверской, Московской и Ярославской областях</h2>
-          <p className="bb-geo-lede">Мобильное приложение для доставки еды и сайт под брендом вашего кафе — в областных центрах и небольших городах. Гости заказывают напрямую у вас, без комиссии агрегатора.</p>
-          <div className="bb-geo-grid">
-            {geoRegions.map((region) => (
-              <article className={`bb-geo-card bb-card-${region.tone}`} key={region.title}>
-                <div className="bb-geo-card-top">
-                  <span className="bb-label">{region.label}</span>
-                  <span className="bb-geo-count">{region.cities.length} городов</span>
+            <article className="gf-product-item">
+              <a
+                className="gf-product-media gf-web-media"
+                href="https://gustopub.ru/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Открыть сайт Густопаба в новой вкладке"
+              >
+                <span className="gf-browser-bar" aria-hidden="true">
+                  <span className="gf-browser-dots"><i /><i /><i /></span>
+                  <span className="gf-browser-address">gustopub.ru</span>
+                </span>
+                <img
+                  src="/gustopub-web.webp"
+                  alt="Меню с фотографиями, ценами и корзиной на сайте Густопаба"
+                  width="1200"
+                  height="833"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <div className="gf-product-copy">
+                <p className="gf-product-role">Сайт для заказов</p>
+                <h3>Заказ без установки приложения</h3>
+                <ul className="gf-check-list">
+                  <li><Check size={17} aria-hidden="true" /> Открывается по ссылке на телефоне и компьютере</li>
+                  <li><Check size={17} aria-hidden="true" /> То же меню и понятный путь к заказу</li>
+                  <li><Check size={17} aria-hidden="true" /> Ещё один прямой канал продаж под вашим брендом</li>
+                </ul>
+                <div className="gf-product-proof">
+                  <span>Работающий пример</span>
+                  <strong>Густопаб, Кимры</strong>
+                  <nav className="gf-case-links" aria-label="Сайт и приложения Густопаба">
+                    <a href="https://gustopub.ru/" target="_blank" rel="noreferrer">
+                      Сайт <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                    <a href="https://apps.apple.com/ru/app/id6450189862" target="_blank" rel="noreferrer">
+                      App Store <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                    <a href="https://play.google.com/store/apps/details?id=com.bunbeauty.gustopub" target="_blank" rel="noreferrer">
+                      Google Play <ArrowRight size={16} aria-hidden="true" />
+                    </a>
+                  </nav>
                 </div>
-                <h3>{region.title}</h3>
-                <div className="bb-geo-cities">
-                  {region.cities.map((city) => (
-                    <span className="bb-geo-city" key={city}>{city}</span>
-                  ))}
-                </div>
-              </article>
-            ))}
+              </div>
+            </article>
+
+            <article className="gf-product-item">
+              <div className="gf-product-media gf-phone-media">
+                <img
+                  src="/admin-order.png"
+                  alt="Карточка заказа с составом, адресом и статусом в CRM ресторана"
+                  width="461"
+                  height="1024"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="gf-product-copy">
+                <p className="gf-product-role">CRM для вашей команды</p>
+                <h3>Заказы под контролем</h3>
+                <ul className="gf-check-list">
+                  <li><Check size={17} aria-hidden="true" /> Заказы и статусы в отдельном приложении для команды</li>
+                  <li><Check size={17} aria-hidden="true" /> Стоп-лист скрывает недоступные позиции</li>
+                  <li><Check size={17} aria-hidden="true" /> Настройка режима и времени доставки</li>
+                </ul>
+              </div>
+            </article>
           </div>
-          <div className="bb-geo-cta bb-card-paper">
+
+          <div className="gf-product-note">
+            <strong>Свой канал продаж, а не чужая витрина</strong>
+            <p>
+              В отличие от агрегатора, гость заказывает напрямую у вас.
+              А готовая платформа избавляет от долгой разработки с нуля.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="gf-container gf-section" id="how-it-works" aria-labelledby="launch-title">
+        <div className="gf-section-head">
+          <h2 id="launch-title">Запускаем без долгой разработки с нуля</h2>
+          <p>
+            GoatFood — готовая платформа. Мы настраиваем её под ваш бренд и процессы,
+            а вы получаете понятный план запуска.
+          </p>
+        </div>
+
+        <ol className="gf-steps">
+          <li>
+            <span className="gf-step-number" aria-hidden="true">1</span>
             <div>
-              <strong>Вашего города нет в списке?</strong>
-              <span>Напишите — подскажем, когда сможем запустить у вас.</span>
+              <h3>Обсуждаем задачу</h3>
+              <p>За 20 минут разбираемся в формате заведения, доставке и ваших планах.</p>
             </div>
-            <button className="bb-button bb-button-primary" onClick={openContact} data-testid="button-geo-contact">
-              Обсудить запуск <ArrowRight size={15} />
+          </li>
+          <li>
+            <span className="gf-step-number" aria-hidden="true">2</span>
+            <div>
+              <h3>Собираем вашу версию</h3>
+              <p>Добавляем логотип, фирменные цвета и меню. Первую версию готовим несколько рабочих дней.</p>
+            </div>
+          </li>
+          <li>
+            <span className="gf-step-number" aria-hidden="true">3</span>
+            <div>
+              <h3>Запускаем и помогаем</h3>
+              <p>Проверяем сценарии заказа, публикуем сайт и приложения, остаёмся на связи после запуска.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div className="gf-launch-note">
+          <div>
+            <strong>Что подготовить для старта</strong>
+            <ul className="gf-launch-checklist">
+              <li><Check size={17} aria-hidden="true" /> Логотип и фирменные цвета</li>
+              <li><Check size={17} aria-hidden="true" /> Меню с ценами и фотографиями</li>
+              <li><Check size={17} aria-hidden="true" /> Условия доставки и самовывоза</li>
+            </ul>
+            <p>Если каких-то материалов пока нет, подскажем, с чего начать.</p>
+          </div>
+          <button className="gf-text-link" type="button" onClick={onContact}>
+            Обсудить мой запуск <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
+      <section className="gf-pricing gf-section" id="pricing" aria-labelledby="pricing-title">
+        <div className="gf-container gf-pricing-grid">
+          <div className="gf-rate">
+            <strong>3%</strong>
+            <p>комиссия с заказа</p>
+          </div>
+          <div>
+            <h2 id="pricing-title">Платите только за реальные заказы</h2>
+            <p className="gf-pricing-lede">
+              Без платы за разработку и абонентских платежей. Условия понятны до запуска.
+            </p>
+            <ul className="gf-pricing-list">
+              <li><Check size={18} aria-hidden="true" /> 0 ₽ за запуск</li>
+              <li><Check size={18} aria-hidden="true" /> 0 ₽ абонентская плата</li>
+              <li><Check size={18} aria-hidden="true" /> Первый месяц — за наш счёт</li>
+              <li><Check size={18} aria-hidden="true" /> Без обязательств на год</li>
+            </ul>
+            <p className="gf-price-example">
+              Например, после льготного периода комиссия с заказа на 1 000 ₽ составит 30 ₽.
+            </p>
+            <p className="gf-pricing-terms">
+              На встрече отдельно разберём эквайринг, аккаунты магазинов приложений и дополнительные работы,
+              чтобы возможные расходы были понятны до запуска.
+            </p>
+            <button className="gf-button gf-button-primary" type="button" onClick={onContact}>
+              Обсудить стоимость <ArrowRight size={17} aria-hidden="true" />
             </button>
           </div>
         </div>
       </section>
 
-      <section className="bb-faq-section bb-section bb-on-lime" id="faq">
-        <div className="bb-container bb-faq-wrap">
-          <div><span className="bb-section-label">04 / вопросы</span><h2 className="bb-display bb-section-heading">Всё важное –<br /><em>здесь</em></h2></div>
-          <div><div className="bb-faq-list">{faqs.map(([question, answer], index) => <div className="bb-faq-item" key={question}><button className="bb-faq-question" onClick={() => setOpenFaq(openFaq === index ? null : index)} aria-expanded={openFaq === index} data-testid={`button-faq-${index}`}><span>{question}</span>{openFaq === index ? <Plus size={18} /> : <ChevronDown size={18} />}</button><div className={`bb-faq-answer ${openFaq === index ? 'open' : ''}`}><p>{answer}</p></div></div>)}</div><div className="bb-faq-side bb-card-dark"><span className="bb-section-label">не нашли ответ?</span><p>Расскажем всё про ваш формат, город и меню – без презентаций на 48 слайдов.</p><button className="bb-button bb-button-primary" onClick={openContact} data-testid="button-faq-contact">Задать вопрос <ArrowRight size={15} /></button></div></div>
+      <section className="gf-container gf-geo-compact" id="geo" aria-labelledby="geo-title">
+        <div className="gf-geo-location">
+          <MapPin size={24} strokeWidth={1.7} aria-hidden="true" />
+          <div>
+            <h2 id="geo-title">Тверь, Москва, Ярославль и области</h2>
+            <p>Запускаем в областных центрах и небольших городах. Другой город? Обсудим возможность запуска.</p>
+          </div>
+        </div>
+        <button className="gf-text-link" type="button" onClick={onContact}>
+          Проверить мой город <ArrowRight size={17} aria-hidden="true" />
+        </button>
+        <details className="gf-geo-details">
+          <summary>
+            <span>Показать города</span>
+            <ChevronDown size={19} aria-hidden="true" />
+          </summary>
+          <div className="gf-geo-city-list">
+            {geoRegions.map((region) => (
+              <article key={region.title}>
+                <h3>{region.title}</h3>
+                <p>{region.cities}</p>
+              </article>
+            ))}
+          </div>
+        </details>
+      </section>
+
+      <section className="gf-faq gf-section" id="faq" aria-labelledby="faq-title">
+        <div className="gf-container gf-faq-grid">
+          <div className="gf-faq-intro">
+            <h2 id="faq-title">Вопросы перед запуском</h2>
+            <p>Коротко о платформе, сроках и стоимости.</p>
+            <button className="gf-text-link" type="button" onClick={onContact}>
+              Задать свой вопрос <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="gf-faq-list">
+            {faqs.map((faq) => (
+              <details className="gf-faq-item" key={faq.question}>
+                <summary>
+                  <span>{faq.question}</span>
+                  <ChevronDown size={20} aria-hidden="true" />
+                </summary>
+                <div className="gf-faq-answer"><p>{faq.answer}</p></div>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      <div className="bb-cta-section bb-on-dark">
-        <section className="bb-container bb-cta">
-          <span className="bb-section-label">готовы попробовать?</span><h2 className="bb-display">Ваше кафе<br /><span>В его телефоне</span></h2>
-          <div className="bb-cta-row"><button className="bb-button bb-button-primary" onClick={openContact} data-testid="button-cta-contact">Поговорить о запуске <ArrowRight size={16} /></button><p>20 минут, чтобы понять, подходит ли вам GoatFood</p></div>
-        </section>
-        <footer className="bb-container bb-footer">
-          <div className="bb-footer-row">
-            <a href="#top" data-testid="link-footer-home"><Logo /></a>
-            <a href="mailto:shavl.mark@yandex.ru" data-testid="link-email">shavl.mark@yandex.ru</a>
+      <section className="gf-final gf-section" aria-labelledby="final-title">
+        <div className="gf-container gf-final-grid">
+          <h2 id="final-title">Покажем GoatFood на примере вашего ресторана</h2>
+          <div>
+            <p>20 минут, чтобы разобраться в возможностях и понять, как запустить свой канал прямых заказов.</p>
+            <button className="gf-button gf-button-primary" type="button" onClick={onContact}>
+              Получить демонстрацию <ArrowRight size={17} aria-hidden="true" />
+            </button>
           </div>
-          <nav className="bb-footer-links" aria-label="Юридические документы">
-            <Link href="/user-agreement" data-testid="link-user-agreement">Пользовательское соглашение</Link>
-            <Link href="/privacy-policy" data-testid="link-privacy-policy">Политика конфиденциальности</Link>
-            <Link href="/terms-of-service" data-testid="link-terms-of-service">Условия предоставления услуг</Link>
-          </nav>
-          <p className="bb-footer-legal">© 2026 ИП Шавловский Марк Вячеславович · ОГРНИП 322695200049377 · ИНН 691010434605</p>
-        </footer>
-      </div>
-      {modalOpen && <ContactModal onClose={() => setModalOpen(false)} />}
+        </div>
+      </section>
+
+      <footer className="gf-footer">
+        <div className="gf-container">
+          <div className="gf-footer-main">
+            <a href="#top" aria-label="GoatFood — наверх"><Logo /></a>
+            <a href="mailto:shavl.mark@yandex.ru">shavl.mark@yandex.ru</a>
+          </div>
+          <div className="gf-footer-links">
+            <nav aria-label="Наши приложения">
+              <a href="https://apps.apple.com/ru/developer/mark-shavlovskiy/id1651086345" target="_blank" rel="noreferrer">App Store</a>
+              <a href="https://play.google.com/store/apps/developer?id=xIdealo&amp;hl=ru" target="_blank" rel="noreferrer">Google Play</a>
+              <a href="https://play.google.com/store/apps/details?id=com.bunbeauty.fooddeliveryadmin&amp;hl=ru" target="_blank" rel="noreferrer">Приложение администратора</a>
+            </nav>
+            <nav aria-label="Юридические документы">
+              <Link href="/user-agreement">Пользовательское соглашение</Link>
+              <Link href="/privacy-policy">Политика конфиденциальности</Link>
+              <Link href="/terms-of-service">Условия предоставления услуг</Link>
+            </nav>
+          </div>
+          <p className="gf-footer-legal">
+            © 2026 ИП Шавловский Марк Вячеславович · ОГРНИП 322695200049377 · ИНН 691010434605
+          </p>
+        </div>
+      </footer>
     </main>
+  );
+}
+
+function HomeWithModal() {
+  const [modalOpen, setModalOpen] = useState(false);
+  return (
+    <>
+      <Home onContact={() => setModalOpen(true)} />
+      {modalOpen && <ContactModal onClose={() => setModalOpen(false)} />}
+    </>
   );
 }
 
@@ -289,7 +651,7 @@ function Router() {
   return (
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={HomeWithModal} />
         <Route path="/user-agreement">{() => <LegalRoute slug="user-agreement" />}</Route>
         <Route path="/privacy-policy">{() => <LegalRoute slug="privacy-policy" />}</Route>
         <Route path="/terms-of-service">{() => <LegalRoute slug="terms-of-service" />}</Route>
@@ -300,7 +662,11 @@ function Router() {
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider>;
+  return (
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <Router />
+    </WouterRouter>
+  );
 }
 
 export default App;

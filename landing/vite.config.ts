@@ -11,5 +11,8 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   build: { outDir: 'dist' },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    watch: { ignored: ['**/.review/**'] },
+  },
 });

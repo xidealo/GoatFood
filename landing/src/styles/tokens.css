@@ -1,87 +1,84 @@
 @custom-variant dark (&:is(.dark *));
 
-/* Bridge for the shadcn primitives in src/components/ui. */
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-card-border: hsl(var(--card-border));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --font-sans: var(--app-font-sans);
-  --font-mono: var(--app-font-sans);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--gf-surface);
+  --color-foreground: var(--gf-text);
+  --color-border: var(--gf-line);
+  --color-input: var(--gf-line);
+  --color-ring: var(--gf-accent-strong);
+  --color-card: var(--gf-surface-raised);
+  --color-card-foreground: var(--gf-text);
+  --color-card-border: var(--gf-line);
+  --color-primary: var(--gf-accent);
+  --color-primary-foreground: var(--gf-dark-surface);
+  --color-secondary: var(--gf-surface-alt);
+  --color-secondary-foreground: var(--gf-text);
+  --color-muted: var(--gf-surface-alt);
+  --color-muted-foreground: var(--gf-text-muted);
+  --font-sans: var(--gf-font-body);
+  --font-mono: var(--gf-font-body);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
 }
 
 :root {
-  /* Brand palette. Three colours only: ink, paper, lime.
-     Stored as raw HSL triplets so they compose with alpha: hsl(var(--bb-ink) / .5). */
-  --bb-ink: 236 18% 11%;
-  --bb-ink-soft: 236 17% 15%;
-  --bb-ink-line: 236 13% 24%;
-  --bb-paper: 42 24% 95%;
-  --bb-lime: 72 100% 53%;
-  --bb-lime-bright: 72 100% 62%;
+  /* Primitive palette: aubergine, porcelain and mandarin */
+  --gf-plum-950: oklch(0.22 0.045 350);
+  --gf-plum-900: oklch(0.27 0.055 350);
+  --gf-plum-800: oklch(0.36 0.06 350);
+  --gf-porcelain-50: oklch(0.975 0.008 220);
+  --gf-rose-100: oklch(0.94 0.018 350);
+  --gf-rose-300: oklch(0.82 0.02 350);
+  --gf-plum-600: oklch(0.43 0.025 350);
+  --gf-mandarin-300: oklch(0.82 0.15 48);
+  --gf-mandarin-500: oklch(0.72 0.19 42);
+  --gf-mandarin-600: oklch(0.52 0.18 35);
+  --gf-red-600: oklch(0.5 0.2 25);
 
-  /* Semantic defaults = dark surface. Overridden per surface in theme.css. */
-  --bb-surface: var(--bb-ink);
-  --bb-fg: var(--bb-paper);
-  --bb-fg-muted: var(--bb-paper) / 0.68;
-  --bb-fg-faint: var(--bb-paper) / 0.48;
-  --bb-rule: var(--bb-paper) / 0.16;
-  --bb-well: var(--bb-paper) / 0.06;
-  --bb-accent: var(--bb-lime);
+  /* Semantic colors */
+  --gf-surface: var(--gf-porcelain-50);
+  --gf-surface-raised: var(--gf-porcelain-50);
+  --gf-surface-alt: var(--gf-rose-100);
+  --gf-text: var(--gf-plum-950);
+  --gf-text-muted: var(--gf-plum-600);
+  --gf-line: var(--gf-rose-300);
+  --gf-accent: var(--gf-mandarin-500);
+  --gf-accent-strong: var(--gf-mandarin-600);
+  --gf-accent-on-dark: var(--gf-mandarin-300);
+  --gf-dark-surface: var(--gf-plum-950);
+  --gf-dark-raised: var(--gf-plum-900);
+  --gf-dark-text: var(--gf-porcelain-50);
+  --gf-dark-muted: var(--gf-rose-300);
+  --gf-dark-line: var(--gf-plum-800);
+  --gf-error: var(--gf-red-600);
 
-  /* Layout */
-  --bb-max: 1560px;
-  --bb-gutter: clamp(16px, 3.4vw, 56px);
+  /* Component colors */
+  --gf-button-bg: var(--gf-accent);
+  --gf-button-bg-hover: var(--gf-mandarin-300);
+  --gf-button-text: var(--gf-dark-surface);
+  --gf-modal-bg: var(--gf-surface);
+  --gf-input-bg: var(--gf-surface);
+  --gf-hero-panel: var(--gf-plum-900);
 
-  /* Spacing scale */
-  --bb-space-2xs: 8px;
-  --bb-space-xs: 12px;
-  --bb-space-sm: 16px;
-  --bb-space-md: 24px;
-  --bb-space-lg: 32px;
-  --bb-space-xl: 48px;
-  --bb-space-2xl: 72px;
-  --bb-space-3xl: 96px;
-  --bb-space-section: clamp(88px, 9vw, 134px);
-  --bb-gap-grid: clamp(32px, 4vw, 70px);
+  /* Typography */
+  --gf-font-body: 'Manrope', sans-serif;
+  --gf-font-display: 'Lora', serif;
 
-  /* Fonts and the type scale live in typography.css */
-
-  /* shadcn scale, derived from the brand palette */
-  --background: var(--bb-paper);
-  --foreground: var(--bb-ink);
-  --border: var(--bb-ink-line);
-  --input: var(--bb-ink-line);
-  --ring: var(--bb-lime);
-  --card: var(--bb-ink-soft);
-  --card-foreground: var(--bb-paper);
-  --card-border: 236 13% 27%;
-  --primary: var(--bb-lime);
-  --primary-foreground: var(--bb-ink);
-  --secondary: 236 16% 20%;
-  --secondary-foreground: var(--bb-paper);
-  --muted: 236 10% 60%;
-  --muted-foreground: 236 10% 60%;
-  --radius: 1rem;
+  /* Layout and spacing */
+  --gf-container: 1280px;
+  --gf-gutter: 16px;
+  --gf-section-space: 80px;
+  --gf-radius-sm: 8px;
+  --gf-radius-md: 16px;
+  --gf-radius-lg: 32px;
+  --gf-shadow-modal: 0 24px 80px oklch(0.22 0.045 350 / 0.32);
 }
 
-.dark {
-  --background: var(--bb-ink);
-  --foreground: var(--bb-paper);
-  --card: var(--bb-ink-soft);
-  --card-foreground: var(--bb-paper);
+@media (min-width: 768px) {
+  :root {
+    --gf-gutter: 32px;
+    --gf-section-space: 112px;
+  }
 }

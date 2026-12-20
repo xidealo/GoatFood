@@ -1,57 +1,61 @@
-/* Two families only: display (Space Grotesk) and text (Manrope). */
-
-:root {
-  --app-font-sans: 'Manrope', system-ui, sans-serif;
-  --app-font-display: 'Space Grotesk', 'Manrope', sans-serif;
-
-  --bb-fs-display: clamp(50px, 7.4vw, 104px);
-  --bb-fs-h2: clamp(42px, 6vw, 76px);
-  --bb-fs-h3: 21px;
-  --bb-fs-h4: 18px;
-  --bb-fs-body: 16px;
-  --bb-fs-small: 14.5px;
-  --bb-fs-xs: 12.5px;
-  --bb-fs-label: 11px;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
-.bb-display {
-  font-family: var(--app-font-display);
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-family: var(--gf-font-display);
   font-weight: 500;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.035em;
 }
 
-.bb-label,
-.bb-section-label {
-  font-family: var(--app-font-sans);
-  font-size: var(--bb-fs-label);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+h1 {
+  font-size: clamp(2.65rem, 5vw, 4.5rem);
+  line-height: 1.08;
 }
 
-.bb-section-label {
-  color: hsl(var(--bb-accent));
+h2 {
+  font-size: clamp(2.1rem, 3.8vw, 3.5rem);
+  line-height: 1.14;
 }
 
-.bb-lime {
-  color: hsl(var(--bb-lime));
+h3 {
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
-.bb-section-heading {
-  font-size: var(--bb-fs-h2);
-  line-height: 0.95;
-  margin: 17px 0 0;
-  max-width: 860px;
+p {
+  max-width: 70ch;
 }
 
-.bb-section-heading em {
-  color: hsl(var(--bb-accent));
-  font-style: normal;
+.gf-hero h1 em,
+.gf-final h2 em {
+  color: var(--gf-accent-on-dark);
+  font-style: italic;
+  font-weight: 500;
 }
 
-@media (max-width: 620px) {
-  .bb-section-heading {
-    font-size: 49px;
-  }
+.gf-section-head h2 {
+  max-width: 18ch;
+}
+
+.gf-section-head > p {
+  color: var(--gf-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.gf-dark .gf-section-head > p {
+  color: var(--gf-dark-muted);
 }

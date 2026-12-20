@@ -9,45 +9,57 @@ type LegalDocumentPageProps = {
 
 export default function LegalDocumentPage({ document }: LegalDocumentPageProps) {
   useEffect(() => {
-    const previousTitle = window.document.title;
-    window.document.title = `${document.title} | GoatFood`;
+    const head = window.document;
+    const descriptionMeta = head.querySelector('meta[name="description"]');
+    const canonicalLink = head.querySelector('link[rel="canonical"]');
+    const ogTitleMeta = head.querySelector('meta[property="og:title"]');
+    const ogDescriptionMeta = head.querySelector('meta[property="og:description"]');
+    const ogUrlMeta = head.querySelector('meta[property="og:url"]');
+    const pageTitle = `${document.title} | GoatFood`;
+    const pageUrl = `https://www.goatfood.ru/${document.slug}`;
 
-    let descriptionMeta = window.document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
-    const previousDescription = descriptionMeta?.getAttribute('content') ?? null;
-    if (!descriptionMeta) {
-      descriptionMeta = window.document.createElement('meta');
-      descriptionMeta.setAttribute('name', 'description');
-      window.document.head.appendChild(descriptionMeta);
-    }
-    descriptionMeta.setAttribute('content', document.description);
+    const previous = {
+      title: head.title,
+      description: descriptionMeta?.getAttribute('content') ?? null,
+      canonical: canonicalLink?.getAttribute('href') ?? null,
+      ogTitle: ogTitleMeta?.getAttribute('content') ?? null,
+      ogDescription: ogDescriptionMeta?.getAttribute('content') ?? null,
+      ogUrl: ogUrlMeta?.getAttribute('content') ?? null,
+    };
+
+    head.title = pageTitle;
+    descriptionMeta?.setAttribute('content', document.description);
+    canonicalLink?.setAttribute('href', pageUrl);
+    ogTitleMeta?.setAttribute('content', pageTitle);
+    ogDescriptionMeta?.setAttribute('content', document.description);
+    ogUrlMeta?.setAttribute('content', pageUrl);
 
     return () => {
-      window.document.title = previousTitle;
-      if (previousDescription === null) {
-        descriptionMeta?.remove();
-      } else {
-        descriptionMeta?.setAttribute('content', previousDescription);
-      }
+      head.title = previous.title;
+      descriptionMeta?.setAttribute('content', previous.description ?? '');
+      canonicalLink?.setAttribute('href', previous.canonical ?? 'https://www.goatfood.ru/');
+      ogTitleMeta?.setAttribute('content', previous.ogTitle ?? '');
+      ogDescriptionMeta?.setAttribute('content', previous.ogDescription ?? '');
+      ogUrlMeta?.setAttribute('content', previous.ogUrl ?? 'https://www.goatfood.ru/');
     };
   }, [document]);
 
   return (
-    <main className="bb-page bb-legal-page bb-on-dark">
-      <div className="bb-container bb-legal">
-        <header className="bb-legal-header">
-          <Link href="/" className="bb-legal-back" data-testid="link-legal-home">
-            <ArrowLeft size={16} />
-            На главную
+    <main className="gf-page gf-legal-page">
+      <div className="gf-container gf-legal">
+        <header className="gf-legal-header">
+          <Link href="/" className="gf-legal-back">
+            <ArrowLeft size={17} aria-hidden="true" /> На главную
           </Link>
-          <a className="bb-logo" href="/" data-testid="link-legal-logo">
-            <span className="bb-logo-mark">g.</span>
-            <span className="bb-logo-word">GoatFood</span>
+          <a href="/" aria-label="GoatFood — на главную">
+            <span className="gf-logo">
+              <span className="gf-logo-mark" aria-hidden="true">g.</span>
+              <span className="gf-logo-word">GoatFood</span>
+            </span>
           </a>
         </header>
-        <h1 className="bb-legal-title">{document.title}</h1>
-        <div className="bb-legal-body" data-testid="legal-document-body">
-          {document.body}
-        </div>
+        <h1 className="gf-legal-title">{document.title}</h1>
+        <div className="gf-legal-body">{document.body}</div>
       </div>
     </main>
   );
