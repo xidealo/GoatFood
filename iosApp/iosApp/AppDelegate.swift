@@ -69,7 +69,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func configureAppReview() {
         guard let manager = iosComponent.provideAppReviewManager() as? IosAppReviewManager else { return }
-        manager.register { _ in StoreReviewLauncher.request() }
+        manager.register { _ in KotlinBoolean(bool: StoreReviewLauncher.request()) }
     }
 
     private enum StoreReviewLauncher {
@@ -83,16 +83,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
 
         private static func requestReview() -> Bool {
-            guard let windowScene = UIApplication.shared.connectedScenes
-                .compactMap({ $0 as? UIWindowScene })
-                .first(where: { $0.activationState == .foregroundActive }) else { return false }
+            MainActor.assumeIsolated {
+                guard let windowScene = UIApplication.shared.connectedScenes
+                    .compactMap({ $0 as? UIWindowScene })
+                    .first(where: { $0.activationState == .foregroundActive }) else { return false }
 
-            if #available(iOS 16.0, *) {
-                AppStore.requestReview(in: windowScene)
-            } else {
-                SKStoreReviewController.requestReview(in: windowScene)
+                if #available(iOS 16.0, *) {
+                    AppStore.requestReview(in: windowScene)
+                } else {
+                    SKStoreReviewController.requestReview(in: windowScene)
+                }
+                return true
             }
-            return true
         }
     }
 
