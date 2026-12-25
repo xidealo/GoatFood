@@ -34,7 +34,6 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import papakarlo.designsystem.generated.resources.Res
 import papakarlo.designsystem.generated.resources.action_flash_call
-import papakarlo.designsystem.generated.resources.action_flash_call_backup
 import papakarlo.designsystem.generated.resources.action_flash_call_sms
 import papakarlo.designsystem.generated.resources.error_flash_call_timeout
 import papakarlo.designsystem.generated.resources.error_login_too_many_requests
@@ -170,14 +169,6 @@ private fun FlashCallActions(
             enabled = !viewState.isTimeout,
             onClick = { onAction(FlashCallState.Action.CallClick) },
         )
-        viewState.callPhone2Pretty?.let { backupPhoneNumber ->
-            TextButton(
-                text = stringResource(Res.string.action_flash_call_backup, backupPhoneNumber),
-                enabled = !viewState.isTimeout,
-                elevated = false,
-                onClick = { onAction(FlashCallState.Action.BackupCallClick) },
-            )
-        }
         val smsButtonText =
             when {
                 viewState.isSmsLoading -> stringResource(Res.string.msg_flash_call_sms_loading)

@@ -239,7 +239,6 @@
     <string name="msg_flash_call_phone">Ваш номер&#160;</string>
     <string name="msg_flash_call_info">Нажмите «Позвонить» и дождитесь завершения звонка. Отвечать не нужно, звонок бесплатный.</string>
     <string name="action_flash_call">Позвонить %1$s</string>
-    <string name="action_flash_call_backup">Позвонить на резервный номер %1$s</string>
     <string name="action_flash_call_sms">Получить СМС-код</string>
     <string name="msg_flash_call_sms_timer">Получить СМС-код через %1$s</string>
     <string name="msg_flash_call_sms_loading">Отправляем СМС-код…</string>

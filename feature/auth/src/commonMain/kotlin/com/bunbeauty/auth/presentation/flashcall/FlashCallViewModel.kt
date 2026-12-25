@@ -47,14 +47,6 @@ class FlashCallViewModel(
                 }
             }
 
-            FlashCallState.Action.BackupCallClick -> {
-                if (!dataState.isTimeout && !isCompleted) {
-                    dataState.callPhone2?.let { phoneNumber ->
-                        addEvent { FlashCallState.Event.OpenDialer(phoneNumber) }
-                    }
-                }
-            }
-
             FlashCallState.Action.SmsClick -> {
                 if (dataState.isSmsEnabled && !isCompleted) {
                     startSmsFallback()
@@ -78,8 +70,6 @@ class FlashCallViewModel(
                 phoneNumber = formatPhoneNumber(action.phoneNumber),
                 callPhone = action.flashCall.callPhone,
                 callPhonePretty = action.flashCall.callPhonePretty,
-                callPhone2 = action.flashCall.callPhone2,
-                callPhone2Pretty = action.flashCall.callPhone2Pretty,
             )
         }
         startSmsTimer()

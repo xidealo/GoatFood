@@ -73,7 +73,7 @@ class FlashCallViewModelTest {
         }
 
     @Test
-    fun `call actions open primary and backup phone numbers`() =
+    fun `call action opens primary phone number`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             everySuspend { checkFlashCall() } returns false
@@ -82,10 +82,9 @@ class FlashCallViewModelTest {
             runCurrent()
 
             viewModel.onAction(FlashCallState.Action.CallClick)
-            viewModel.onAction(FlashCallState.Action.BackupCallClick)
 
             assertEquals(
-                listOf(CALL_PHONE, CALL_PHONE_2),
+                listOf(CALL_PHONE),
                 viewModel.events.value
                     .filterIsInstance<FlashCallState.Event.OpenDialer>()
                     .map { it.phoneNumber },

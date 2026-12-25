@@ -11,8 +11,6 @@ interface FlashCallState {
         val phoneNumber: String = "",
         val callPhone: String = "",
         val callPhonePretty: String = "",
-        val callPhone2: String? = null,
-        val callPhone2Pretty: String? = null,
         val smsSeconds: Int = 20,
         val isSmsLoading: Boolean = false,
         val isTimeout: Boolean = false,
@@ -49,8 +47,6 @@ interface FlashCallState {
         ) : Action
 
         data object CallClick : Action
-
-        data object BackupCallClick : Action
 
         data object SmsClick : Action
 
