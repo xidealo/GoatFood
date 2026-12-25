@@ -6,13 +6,13 @@ import com.bunbeauty.core.base.SharedStateViewModel
 import com.bunbeauty.core.domain.auth.CheckPhoneNumberUseCase
 import com.bunbeauty.core.domain.auth.FormatPhoneNumberUseCase
 import com.bunbeauty.core.domain.auth.GetPhoneNumberCursorPositionUseCase
-import com.bunbeauty.core.domain.auth.RequestCodeUseCase
+import com.bunbeauty.core.domain.auth.RequestFlashCallUseCase
 import com.bunbeauty.core.domain.exeptions.InvalidPhoneNumberException
 import com.bunbeauty.core.domain.exeptions.TooManyRequestsException
 import com.bunbeauty.core.extension.launchSafe
 
 class LoginViewModel(
-    private val requestCode: RequestCodeUseCase,
+    private val requestFlashCall: RequestFlashCallUseCase,
     private val formatPhoneNumber: FormatPhoneNumberUseCase,
     private val getPhoneNumberCursorPosition: GetPhoneNumberCursorPositionUseCase,
     private val checkPhoneNumber: CheckPhoneNumberUseCase,
@@ -30,7 +30,7 @@ class LoginViewModel(
                     cursorPosition = action.cursorPosition,
                 )
 
-            Login.Action.NextClick -> requestCode()
+            Login.Action.NextClick -> startFlashCall()
             is Login.Action.BackClick -> navigateBack()
         }
     }
@@ -57,7 +57,7 @@ class LoginViewModel(
         }
     }
 
-    private fun requestCode() {
+    private fun startFlashCall() {
         val phoneNumber =
             mutableDataState.value.phoneNumber.replace(
                 regex = Regex("[ ()-]"),
@@ -79,10 +79,13 @@ class LoginViewModel(
 
         sharedScope.launchSafe(
             block = {
-                requestCode(phoneNumber)
+                val flashCall = requestFlashCall(phoneNumber)
                 analyticService.sendEvent(event = LoginRequestEvent())
                 addEvent {
-                    Login.Event.NavigateToConfirm(phoneNumber)
+                    Login.Event.NavigateToFlashCall(
+                        phoneNumber = phoneNumber,
+                        flashCall = flashCall,
+                    )
                 }
             },
             onError = ::handleException,

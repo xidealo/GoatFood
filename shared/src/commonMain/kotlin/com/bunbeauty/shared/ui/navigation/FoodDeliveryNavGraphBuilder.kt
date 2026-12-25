@@ -15,6 +15,8 @@ import com.bunbeauty.shared.ui.navigation.createaddress.createAddressScreenRoute
 import com.bunbeauty.shared.ui.navigation.createaddress.navigateToCreateAddressScreenDestination
 import com.bunbeauty.shared.ui.navigation.createorder.createOrderScreenRoute
 import com.bunbeauty.shared.ui.navigation.createorder.navigateToCreateOrderScreen
+import com.bunbeauty.shared.ui.navigation.flashcall.flashCallScreenRoute
+import com.bunbeauty.shared.ui.navigation.flashcall.navigateToFlashCallScreen
 import com.bunbeauty.shared.ui.navigation.legal.privacyPolicyScreenRoute
 import com.bunbeauty.shared.ui.navigation.legal.termsOfServiceScreenRoute
 import com.bunbeauty.shared.ui.navigation.legal.userAgreementScreenRoute
@@ -201,11 +203,44 @@ fun NavGraphBuilder.foodDeliveryNavGraphBuilder(
     )
     loginScreenRoute(
         back = back,
+        goToFlashCall = { phoneNumber, flashCall, successLoginDirection ->
+            navController.navigateToFlashCallScreen(
+                phoneNumber = phoneNumber,
+                flashCall = flashCall,
+                successLoginDirection = successLoginDirection,
+                navOptions = emptyNavOptions,
+            )
+        },
+        showErrorMessage = showErrorMessage,
+    )
+    flashCallScreenRoute(
+        back = back,
         goToConfirm = { phoneNumber, successLoginDirection ->
             navController.navigateToConfirmScreen(
                 phoneNumber = phoneNumber,
                 successLoginDirection = successLoginDirection,
                 navOptions = emptyNavOptions,
+            )
+        },
+        goBackToProfileFragment = {
+            navController.navigateToProfileScreen(
+                navOptions =
+                    navOptions {
+                        popUpTo<ProfileScreenDestination> {
+                            inclusive = true
+                            saveState = false
+                        }
+                    },
+            )
+        },
+        goToCreateOrderFragment = {
+            navController.navigateToCreateOrderScreen(
+                navOptions =
+                    navOptions {
+                        popUpTo(ConsumerCartScreenDestination) {
+                            inclusive = false
+                        }
+                    },
             )
         },
         showErrorMessage = showErrorMessage,
