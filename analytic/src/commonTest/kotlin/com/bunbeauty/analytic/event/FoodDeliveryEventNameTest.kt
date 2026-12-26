@@ -1,6 +1,12 @@
 package com.bunbeauty.analytic.event
 
 import com.bunbeauty.analytic.event.auth.AuthConfirmErrorEvent
+import com.bunbeauty.analytic.event.auth.FlashCallClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallErrorEvent
+import com.bunbeauty.analytic.event.auth.FlashCallShowEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSmsClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSuccessEvent
+import com.bunbeauty.analytic.event.auth.FlashCallTimeoutEvent
 import com.bunbeauty.analytic.event.auth.LoginRequestEvent
 import com.bunbeauty.analytic.event.auth.LoginSuccessEvent
 import com.bunbeauty.analytic.event.cart.AddCartProductDetailsClickEvent
@@ -67,6 +73,12 @@ class FoodDeliveryEventNameTest {
                     menuProductUuidEventParameter = MenuProductUuidEventParameter(value = "uuid"),
                 ),
                 AuthConfirmErrorEvent(error = "InvalidCode"),
+                FlashCallShowEvent(),
+                FlashCallClickEvent(),
+                FlashCallSmsClickEvent(),
+                FlashCallSuccessEvent(direction = "profile"),
+                FlashCallTimeoutEvent(),
+                FlashCallErrorEvent(error = "SomethingWentWrong"),
                 LogoutSettingsClickEvent(),
                 CartProceedClickEvent(isAuthorized = true),
                 LoginRequestEvent(),

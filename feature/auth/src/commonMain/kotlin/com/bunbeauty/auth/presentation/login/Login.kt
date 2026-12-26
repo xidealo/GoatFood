@@ -4,6 +4,7 @@ import com.bunbeauty.core.Constants.PHONE_CODE
 import com.bunbeauty.core.base.BaseAction
 import com.bunbeauty.core.base.BaseEvent
 import com.bunbeauty.core.base.BaseViewDataState
+import com.bunbeauty.core.model.FlashCall
 
 interface Login {
     data class ViewDataState(
@@ -27,8 +28,9 @@ interface Login {
     }
 
     sealed interface Event : BaseEvent {
-        data class NavigateToConfirm(
+        data class NavigateToFlashCall(
             val phoneNumber: String,
+            val flashCall: FlashCall,
         ) : Event
 
         data object ShowTooManyRequestsError : Event
