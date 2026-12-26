@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bunbeauty.auth.presentation.login.Login
 import com.bunbeauty.auth.presentation.login.LoginViewModel
+import com.bunbeauty.core.model.FlashCall
 import com.bunbeauty.core.model.SuccessLoginDirection
 import com.bunbeauty.designsystem.theme.FoodDeliveryTheme
 import com.bunbeauty.designsystem.theme.logoMedium
@@ -58,7 +59,11 @@ fun LoginRoute(
     viewModel: LoginViewModel = koinViewModel(),
     successLoginDirection: SuccessLoginDirection,
     back: () -> Unit,
-    goToConfirm: (phoneNumber: String, successLoginDirection: SuccessLoginDirection) -> Unit,
+    goToFlashCall: (
+        phoneNumber: String,
+        flashCall: FlashCall,
+        successLoginDirection: SuccessLoginDirection,
+    ) -> Unit,
     showErrorMessage: (String) -> Unit,
 ) {
     LaunchedEffect(Unit) {
@@ -85,7 +90,7 @@ fun LoginRoute(
         effects = effects,
         back = back,
         successLoginDirection = successLoginDirection,
-        goToConfirm = goToConfirm,
+        goToFlashCall = goToFlashCall,
         consumeEffects = consumeEffects,
         showErrorMessage = showErrorMessage,
     )
@@ -205,16 +210,21 @@ private fun LoginEffect(
     effects: List<Login.Event>,
     successLoginDirection: SuccessLoginDirection,
     back: () -> Unit,
-    goToConfirm: (phoneNumber: String, successLoginDirection: SuccessLoginDirection) -> Unit,
+    goToFlashCall: (
+        phoneNumber: String,
+        flashCall: FlashCall,
+        successLoginDirection: SuccessLoginDirection,
+    ) -> Unit,
     consumeEffects: () -> Unit,
     showErrorMessage: (String) -> Unit,
 ) {
     LaunchedEffect(effects) {
         effects.forEach { effect ->
             when (effect) {
-                is Login.Event.NavigateToConfirm -> {
-                    goToConfirm(
+                is Login.Event.NavigateToFlashCall -> {
+                    goToFlashCall(
                         effect.phoneNumber,
+                        effect.flashCall,
                         successLoginDirection,
                     )
                 }
