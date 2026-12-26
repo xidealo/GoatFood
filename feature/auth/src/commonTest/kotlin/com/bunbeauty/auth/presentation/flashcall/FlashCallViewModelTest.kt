@@ -1,16 +1,24 @@
 package com.bunbeauty.auth.presentation.flashcall
 
 import com.bunbeauty.analytic.AnalyticService
+import com.bunbeauty.analytic.event.FoodDeliveryEvent
+import com.bunbeauty.analytic.event.auth.FlashCallClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallErrorEvent
+import com.bunbeauty.analytic.event.auth.FlashCallShowEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSmsClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSuccessEvent
+import com.bunbeauty.analytic.event.auth.FlashCallTimeoutEvent
 import com.bunbeauty.core.domain.auth.CheckFlashCallUseCase
 import com.bunbeauty.core.domain.auth.FormatPhoneNumberUseCase
 import com.bunbeauty.core.domain.auth.ResendCodeUseCase
+import com.bunbeauty.core.domain.exeptions.TooManyRequestsException
 import com.bunbeauty.core.domain.repo.AuthRepo
 import com.bunbeauty.core.model.FlashCall
 import com.bunbeauty.core.model.SuccessLoginDirection
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
-import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
@@ -33,15 +41,21 @@ class FlashCallViewModelTest {
     private val checkFlashCall = mock<CheckFlashCallUseCase>()
     private val authRepo = mock<AuthRepo>()
     private val formatPhoneNumber = mock<FormatPhoneNumberUseCase>()
-    private val analyticService = mock<AnalyticService>()
+    private val analyticEvents = mutableListOf<FoodDeliveryEvent>()
+    private val analyticService =
+        object : AnalyticService {
+            override fun sendEvent(event: FoodDeliveryEvent) {
+                analyticEvents.add(event)
+            }
+        }
     private var updateNotificationCount = 0
 
     @BeforeTest
     fun setup() {
         Dispatchers.setMain(Dispatchers.Unconfined)
         updateNotificationCount = 0
+        analyticEvents.clear()
         every { formatPhoneNumber(PHONE_NUMBER) } returns FORMATTED_PHONE_NUMBER
-        every { analyticService.sendEvent(any()) } returns Unit
         everySuspend { authRepo.resendCode() } returns true
     }
 
@@ -49,6 +63,19 @@ class FlashCallViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    @Test
+    fun `init sends flash call show event`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            everySuspend { checkFlashCall() } returns false
+            val viewModel = createViewModel()
+
+            viewModel.onAction(initAction())
+            runCurrent()
+
+            assertEquals(1, analyticEvents.filterIsInstance<FlashCallShowEvent>().size)
+        }
 
     @Test
     fun `sms fallback becomes available after 20 seconds`() =
@@ -73,7 +100,7 @@ class FlashCallViewModelTest {
         }
 
     @Test
-    fun `call action opens primary phone number`() =
+    fun `call action opens primary phone number and sends analytics`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             everySuspend { checkFlashCall() } returns false
@@ -89,10 +116,11 @@ class FlashCallViewModelTest {
                     .filterIsInstance<FlashCallState.Event.OpenDialer>()
                     .map { it.phoneNumber },
             )
+            assertEquals(1, analyticEvents.filterIsInstance<FlashCallClickEvent>().size)
         }
 
     @Test
-    fun `confirmed flash call finishes authorization`() =
+    fun `confirmed flash call finishes authorization and sends analytics`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             everySuspend { checkFlashCall() } returns true
@@ -105,10 +133,13 @@ class FlashCallViewModelTest {
             assertTrue(
                 viewModel.events.value.contains(FlashCallState.Event.NavigateBackToProfile),
             )
+            val event = analyticEvents.filterIsInstance<FlashCallSuccessEvent>().single()
+            assertEquals("direction", event.params.single().key)
+            assertEquals("profile", event.params.single().value)
         }
 
     @Test
-    fun `sms click resends code for current session and opens confirmation`() =
+    fun `sms click resends code opens confirmation and sends analytics`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             everySuspend { checkFlashCall() } returns false
@@ -128,10 +159,11 @@ class FlashCallViewModelTest {
                     .filterIsInstance<FlashCallState.Event.NavigateToConfirm>()
                     .single(),
             )
+            assertEquals(1, analyticEvents.filterIsInstance<FlashCallSmsClickEvent>().size)
         }
 
     @Test
-    fun `five minute timeout disables call`() =
+    fun `five minute timeout disables call and sends analytics`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             everySuspend { checkFlashCall() } returns false
@@ -149,6 +181,22 @@ class FlashCallViewModelTest {
                     .filterIsInstance<FlashCallState.Event.OpenDialer>()
                     .isEmpty(),
             )
+            assertEquals(1, analyticEvents.filterIsInstance<FlashCallTimeoutEvent>().size)
+        }
+
+    @Test
+    fun `polling error sends flash call error analytics`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            everySuspend { checkFlashCall() } throws TooManyRequestsException()
+            val viewModel = createViewModel()
+            viewModel.onAction(initAction())
+
+            runCurrent()
+
+            val event = analyticEvents.filterIsInstance<FlashCallErrorEvent>().single()
+            assertEquals("error", event.params.single().key)
+            assertEquals("TooManyRequests", event.params.single().value)
         }
 
     private fun createViewModel() =

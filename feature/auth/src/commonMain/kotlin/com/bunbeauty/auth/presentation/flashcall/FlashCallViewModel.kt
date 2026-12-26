@@ -2,6 +2,12 @@ package com.bunbeauty.auth.presentation.flashcall
 
 import com.bunbeauty.analytic.AnalyticService
 import com.bunbeauty.analytic.event.auth.AuthConfirmErrorEvent
+import com.bunbeauty.analytic.event.auth.FlashCallClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallErrorEvent
+import com.bunbeauty.analytic.event.auth.FlashCallShowEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSmsClickEvent
+import com.bunbeauty.analytic.event.auth.FlashCallSuccessEvent
+import com.bunbeauty.analytic.event.auth.FlashCallTimeoutEvent
 import com.bunbeauty.analytic.event.auth.LoginSuccessEvent
 import com.bunbeauty.core.base.SharedStateViewModel
 import com.bunbeauty.core.domain.auth.CheckFlashCallUseCase
@@ -43,12 +49,14 @@ class FlashCallViewModel(
             is FlashCallState.Action.Init -> init(action)
             FlashCallState.Action.CallClick -> {
                 if (!dataState.isTimeout && !isCompleted) {
+                    analyticService.sendEvent(event = FlashCallClickEvent())
                     addEvent { FlashCallState.Event.OpenDialer(dataState.callPhone) }
                 }
             }
 
             FlashCallState.Action.SmsClick -> {
                 if (dataState.isSmsEnabled && !isCompleted) {
+                    analyticService.sendEvent(event = FlashCallSmsClickEvent())
                     startSmsFallback()
                 }
             }
@@ -72,6 +80,7 @@ class FlashCallViewModel(
                 callPhonePretty = action.flashCall.callPhonePretty,
             )
         }
+        analyticService.sendEvent(event = FlashCallShowEvent())
         startSmsTimer()
         startTimeout()
         startPolling()
@@ -139,16 +148,13 @@ class FlashCallViewModel(
 
     private fun finishAuthorization() {
         direction?.let { loginDirection ->
-            analyticService.sendEvent(
-                event =
-                    LoginSuccessEvent(
-                        direction =
-                            when (loginDirection) {
-                                SuccessLoginDirection.BACK_TO_PROFILE -> "profile"
-                                SuccessLoginDirection.TO_CREATE_ORDER -> "checkout"
-                            },
-                    ),
-            )
+            val directionName =
+                when (loginDirection) {
+                    SuccessLoginDirection.BACK_TO_PROFILE -> "profile"
+                    SuccessLoginDirection.TO_CREATE_ORDER -> "checkout"
+                }
+            analyticService.sendEvent(event = LoginSuccessEvent(direction = directionName))
+            analyticService.sendEvent(event = FlashCallSuccessEvent(direction = directionName))
             addEvent {
                 when (loginDirection) {
                     SuccessLoginDirection.BACK_TO_PROFILE -> FlashCallState.Event.NavigateBackToProfile
@@ -159,17 +165,14 @@ class FlashCallViewModel(
     }
 
     private fun handleException(throwable: Throwable) {
-        analyticService.sendEvent(
-            event =
-                AuthConfirmErrorEvent(
-                    error =
-                        when (throwable) {
-                            is TooManyRequestsException -> "TooManyRequests"
-                            is AuthSessionTimeoutException -> "AuthSessionTimeout"
-                            else -> "SomethingWentWrong"
-                        },
-                ),
-        )
+        val error =
+            when (throwable) {
+                is TooManyRequestsException -> "TooManyRequests"
+                is AuthSessionTimeoutException -> "AuthSessionTimeout"
+                else -> "SomethingWentWrong"
+            }
+        analyticService.sendEvent(event = AuthConfirmErrorEvent(error = error))
+        analyticService.sendEvent(event = FlashCallErrorEvent(error = error))
         when (throwable) {
             is AuthSessionTimeoutException -> setTimeout()
             is TooManyRequestsException -> addEvent { FlashCallState.Event.ShowTooManyRequestsError }
@@ -178,6 +181,9 @@ class FlashCallViewModel(
     }
 
     private fun setTimeout() {
+        if (dataState.value.isTimeout) return
+
+        analyticService.sendEvent(event = FlashCallTimeoutEvent())
         pollingJob?.cancel()
         timeoutJob?.cancel()
         setState {
