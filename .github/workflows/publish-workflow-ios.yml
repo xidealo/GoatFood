@@ -85,7 +85,7 @@ jobs:
           path: app/google-play-api-key.json
 
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     needs: setup
     timeout-minutes: 360
 
