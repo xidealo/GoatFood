@@ -3,6 +3,7 @@ import CommonApplication.deploymentTarget
 plugins {
     alias(libs.plugins.client.compose.multiplatform.feature)
     alias(libs.plugins.cocoa)
+    alias(libs.plugins.mokkery)
 }
 
 kotlin {
@@ -43,6 +44,12 @@ kotlin {
                 implementation(libs.bundles.navigation)
                 implementation(libs.bundles.di)
                 implementation(libs.bundles.coil)
+            }
+        }
+        val commonTest by getting {
+            dependencies {
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(kotlin("test"))
             }
         }
         val androidMain by getting {

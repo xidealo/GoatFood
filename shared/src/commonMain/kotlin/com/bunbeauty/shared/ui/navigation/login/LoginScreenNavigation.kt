@@ -8,6 +8,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.bunbeauty.auth.ui.LoginRoute
+import com.bunbeauty.core.model.FlashCall
 import com.bunbeauty.core.model.SuccessLoginDirection
 import com.bunbeauty.shared.ui.navigation.NavAnimationSpec.navAnimationSpecDurationForEnterFade
 import com.bunbeauty.shared.ui.navigation.NavAnimationSpec.navAnimationSpecDurationForSlide
@@ -31,7 +32,11 @@ fun NavController.navigateToLoginScreen(
 
 fun NavGraphBuilder.loginScreenRoute(
     back: () -> Unit,
-    goToConfirm: (phoneNumber: String, successLoginDirection: SuccessLoginDirection) -> Unit,
+    goToFlashCall: (
+        phoneNumber: String,
+        flashCall: FlashCall,
+        successLoginDirection: SuccessLoginDirection,
+    ) -> Unit,
     showErrorMessage: (String) -> Unit,
 ) {
     composable<LoginScreenDestination>(
@@ -64,7 +69,7 @@ fun NavGraphBuilder.loginScreenRoute(
         LoginRoute(
             successLoginDirection = SuccessLoginDirection.valueOf(args.successLoginDirection),
             back = back,
-            goToConfirm = goToConfirm,
+            goToFlashCall = goToFlashCall,
             showErrorMessage = showErrorMessage,
         )
     }

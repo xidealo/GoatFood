@@ -166,7 +166,7 @@ platform :ios do
           metadata_path: metadata_path,
           skip_binary_upload: true,
           submit_for_review: true,
-          automatic_release: false,
+          automatic_release: true,
           force: true,
           skip_screenshots: true,
           skip_metadata: false,
