@@ -37,7 +37,10 @@ git commit -m "update GoatFood landing"
 git push
 ```
 
-Amvera подхватит push из GitHub и пересоберёт образ.
+Бандл обновляется всё так же: `./landingamvera/deploy.sh`, затем коммит и push.
+После merge release PR в `master` лендинг деплоится автоматически через GitHub
+Actions (`Publish sites workflow`) и/или Amvera GitHub-интеграцию (см.
+`docs/sites-cd.md`).
 
 ---
 

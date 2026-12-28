@@ -1,0 +1,122 @@
+name: Deploy to Amvera
+description: Pushes the current commit to an Amvera git repository (idempotent)
+
+inputs:
+  site:
+    description: Site name (web or landing)
+    required: true
+  repo:
+    description: Amvera HTTPS git repository URL
+    required: true
+  username:
+    description: Amvera account username
+    required: true
+  password:
+    description: Amvera account password or token
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Push to Amvera
+      shell: bash
+      env:
+        AMVERA_SITE: ${{ inputs.site }}
+        AMVERA_REPO: ${{ inputs.repo }}
+        AMVERA_USERNAME: ${{ inputs.username }}
+        AMVERA_PASSWORD: ${{ inputs.password }}
+      run: |
+        set -euo pipefail
+        export GIT_TERMINAL_PROMPT=0
+
+        HEAD_SHA=""
+        STATUS="failed"
+
+        write_summary() {
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Amvera deploy: ${AMVERA_SITE:-unknown}"
+              echo ""
+              echo "| Field | Value |"
+              echo "|-------|-------|"
+              echo "| Site | \`${AMVERA_SITE:-unknown}\` |"
+              echo "| Commit | \`${HEAD_SHA:-unknown}\` |"
+              echo "| Repo | configured via secret |"
+              echo "| Status | ${STATUS} |"
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+        }
+
+        fail() {
+          echo "::error::$1"
+          STATUS="failed"
+          write_summary
+          exit 1
+        }
+
+        sanitize() {
+          # Hide the Amvera repo URL (passed via secret) from command output.
+          printf '%s' "${1//${AMVERA_REPO}/<amvera-repo>}"
+        }
+
+        if [ -z "${AMVERA_REPO}" ]; then
+          fail "Amvera repo URL is empty (input 'repo')"
+        fi
+        if [ -z "${AMVERA_USERNAME}" ]; then
+          fail "Amvera username is empty (input 'username')"
+        fi
+        if [ -z "${AMVERA_PASSWORD}" ]; then
+          fail "Amvera password is empty (input 'password')"
+        fi
+
+        case "${AMVERA_REPO}" in
+          https://*) ;;
+          http://*)
+            fail "Insecure http:// Amvera repo URL is not allowed; use https://"
+            ;;
+          *://*)
+            fail "Unsupported Amvera repo URL scheme; use https://"
+            ;;
+          *@*)
+            fail "SCP/SSH-style Amvera repo URL is not supported; use https://"
+            ;;
+          *:*)
+            fail "Unsupported Amvera repo URL; use https://git.msk0.amvera.ru/<login>/<project>"
+            ;;
+          *)
+            AMVERA_REPO="https://${AMVERA_REPO}"
+            ;;
+        esac
+
+        AUTH="$(printf '%s:%s' "${AMVERA_USERNAME}" "${AMVERA_PASSWORD}" | base64 | tr -d '\n')"
+
+        git_amvera() {
+          git -c http.extraheader="Authorization: Basic ${AUTH}" "$@"
+        }
+
+        if ! HEAD_SHA="$(git rev-parse HEAD)"; then
+          fail "Failed to resolve HEAD commit"
+        fi
+
+        if ! REMOTE_OUT="$(git_amvera ls-remote "${AMVERA_REPO}" refs/heads/master 2>&1)"; then
+          sanitize "${REMOTE_OUT}" >&2 || true
+          echo >&2
+          fail "Failed to query remote refs/heads/master"
+        fi
+        REMOTE_SHA="$(printf '%s\n' "${REMOTE_OUT}" | awk '{print $1}' | head -n 1)"
+
+        if [ "${REMOTE_SHA}" = "${HEAD_SHA}" ]; then
+          STATUS="already up to date (push skipped)"
+          echo "[${AMVERA_SITE}] Remote master is already at ${HEAD_SHA}; push skipped."
+        else
+          echo "[${AMVERA_SITE}] Pushing ${HEAD_SHA} to Amvera (HEAD:master)"
+          if ! PUSH_OUT="$(git_amvera push "${AMVERA_REPO}" HEAD:master 2>&1)"; then
+            sanitize "${PUSH_OUT}" >&2 || true
+            echo >&2
+            fail "git push to Amvera failed"
+          fi
+          sanitize "${PUSH_OUT}"
+          STATUS="pushed"
+        fi
+
+        write_summary

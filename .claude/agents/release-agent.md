@@ -154,6 +154,11 @@ If a site build fails — report the error and do not silently skip the step.
 Do **not** push to Amvera deploy remotes (`git push amvera master`) as part of a release
 unless the user explicitly asks.
 
+Merging the release PR into `master` automatically triggers the `Publish sites workflow`,
+which deploys the committed `amvera/site/` and `landingamvera/site/` bundles to Amvera
+(see `docs/sites-cd.md`). The release agent still must rebuild and commit both site
+bundles before merge and must not push to Amvera remotes itself.
+
 ### 4) Create Release PR develop → master
 
 - Create a PR with:

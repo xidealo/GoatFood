@@ -1,0 +1,134 @@
+name: "Publish sites workflow"
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Which site to deploy"
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - web
+          - landing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: "Guard"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: "Ensure workflow runs on master"
+        shell: bash
+        if: ${{ github.ref != 'refs/heads/master' }}
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::Publish sites workflow must run on master (got ${REF})"
+          exit 1
+
+  deploy-web:
+    name: "Deploy web to Amvera"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.site == 'all' || inputs.site == 'web') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Verify web package"
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAIL=0
+          for f in \
+            amvera/Dockerfile \
+            amvera/nginx.conf \
+            amvera/site/index.html \
+            amvera/site/papakarlo-web.js \
+            amvera/site/sql-wasm.wasm \
+            amvera/site/skiko.wasm \
+            amvera/site/skiko.mjs; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required file: $f"
+              FAIL=1
+            fi
+          done
+          BAD="$(find amvera/site -type f \( -name '*.map' -o -name 'netlify.toml' \) || true)"
+          if [ -n "$BAD" ]; then
+            echo "::error::Forbidden files found in amvera/site:"
+            echo "$BAD"
+            FAIL=1
+          fi
+          if [ "$FAIL" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Web package verified."
+      - name: "Deploy web"
+        uses: ./.github/actions/deploy-amvera
+        with:
+          site: web
+          repo: ${{ secrets.AMVERA_WEB_REPO }}
+          username: ${{ secrets.AMVERA_USERNAME }}
+          password: ${{ secrets.AMVERA_PASSWORD }}
+
+  deploy-landing:
+    name: "Deploy landing to Amvera"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.site == 'all' || inputs.site == 'landing') }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Verify landing package"
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAIL=0
+          for f in \
+            landingamvera/Dockerfile \
+            landingamvera/nginx.conf \
+            landingamvera/site/index.html; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required file: $f"
+              FAIL=1
+            fi
+          done
+          if [ ! -d "landingamvera/site/assets" ]; then
+            echo "::error::Missing required directory: landingamvera/site/assets"
+            FAIL=1
+          elif [ -z "$(find landingamvera/site/assets -type f -print -quit)" ]; then
+            echo "::error::Directory landingamvera/site/assets has no files"
+            FAIL=1
+          fi
+          BAD="$(find landingamvera/site -type f \( -name '*.map' -o -name 'netlify.toml' \) || true)"
+          if [ -n "$BAD" ]; then
+            echo "::error::Forbidden files found in landingamvera/site:"
+            echo "$BAD"
+            FAIL=1
+          fi
+          if [ "$FAIL" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Landing package verified."
+      - name: "Deploy landing"
+        uses: ./.github/actions/deploy-amvera
+        with:
+          site: landing
+          repo: ${{ secrets.AMVERA_LANDING_REPO }}
+          username: ${{ secrets.AMVERA_USERNAME }}
+          password: ${{ secrets.AMVERA_PASSWORD }}
