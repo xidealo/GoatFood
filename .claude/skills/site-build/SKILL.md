@@ -78,16 +78,23 @@ git status --short amvera/site landingamvera/site
 - Не коммить и не пуш изменения без явной просьбы пользователя.
 - При сборке релиза (`release-agent`) обновлённые `amvera/site/` и `landingamvera/site/`
   коммитятся в release-ветку вместе с версией и попадают в release PR.
-- Деплой на Amvera (пуш в Amvera git-remote / GitHub-пуш, который запускает пересборку
-  Amvera) — **только по отдельной явной просьбе**.
+- Merge release PR `develop → master` автоматически запускает workflow
+  `Publish sites workflow`, который деплоит оба сайта в Amvera. Ручной деплой не нужен.
 
-## Деплой (только по явной просьбе)
+## Деплой
 
-- Web-приложение: отдельное Docker-приложение Amvera, пуш из `amvera/` в git-remote
-  Amvera (`git push amvera master`). Подробности: `docs/amvera-web-handoff.md`.
+- Автоматический: push в `master` (или ручной запуск `Publish sites workflow` через
+  `workflow_dispatch` с выбором `site = all | web | landing` на ветке `master`).
+  Workflow проверяет закоммиченные бандлы и пушит `HEAD:master` в git-remote Amvera
+  (пуш пропускается, если у Amvera уже этот коммит, например через GitHub-интеграцию).
+  Подробности: `docs/sites-cd.md`.
+- Ручной деплой — только через `workflow_dispatch` или по отдельной явной просьбе
+  пользователя.
+- Web-приложение: отдельное Docker-приложение Amvera; корневой `amvera.yml` задаёт
+  сборку Docker-образа из `amvera/Dockerfile` (контекст — корень монорепо).
+  Подробности: `docs/amvera-web-handoff.md`.
 - Лендинг: приложение `goatfood-landing` на Amvera собирается из `landingamvera/Dockerfile`
-  при пуше в GitHub. Подробности: `docs/goatfood-landing-handoff.md`.
-- Корневой `amvera.yml` относится к JVM-бэкенду — для web его **не использовать**.
+  (задаётся в панели Amvera). Подробности: `docs/goatfood-landing-handoff.md`.
 
 ## Ограничения
 

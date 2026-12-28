@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rebuilds the landing bundle and refreshes landingamvera/site with the fresh output.
-# After running this: git add landingamvera/ && git commit -m "update" && git push
+# After running this: commit landingamvera/ on the release branch/PR.
+# On push to master, Publish sites workflow deploys automatically
+# (manual run: workflow_dispatch on master); see docs/sites-cd.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,4 +21,6 @@ cp -R "$LANDING_DIR/dist/." "$SCRIPT_DIR/site/"
 find "$SCRIPT_DIR/site" -name "*.map" -delete
 
 echo "landingamvera/site/ updated. Next:"
-echo "  git add landingamvera/ && git commit -m \"update\" && git push"
+echo "  git add landingamvera/ && git commit on the release branch/PR"
+echo "  On push to master, Publish sites workflow deploys automatically (or workflow_dispatch on master)."
+echo "  See docs/sites-cd.md"

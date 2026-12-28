@@ -59,8 +59,17 @@
    `https://git.msk0.amvera.ru/<ЛОГИН>/<ИМЯ_ПРОЕКТА>`
 6. Написать вам этот URL (в чат / issue).
 
-Корень PapaKarlo содержит `amvera.yml` под JVM — **для web не использовать**.  
-Web деплоится из папки `amvera/` (`Dockerfile` + `nginx.conf` + `site/`).
+Корневой `amvera.yml` задаёт Docker-сборку из `amvera/Dockerfile` (контекст — корень
+монорепо) — этот образ и деплоится на Amvera.
+Web собирается из папки `amvera/` (`Dockerfile` + `nginx.conf` + `site/`).
+
+### Автодеплой (CD) после настройки секретов
+
+После настройки GitHub Secrets push в `master` автоматически деплоит web на Amvera
+через workflow `Publish sites workflow` (проверяет бандл и пушит `HEAD:master` в
+Amvera repo; ручной запуск — `workflow_dispatch` на `master`). Подробности:
+`docs/sites-cd.md`. Шаги ниже (первый ручной деплой) остаются актуальными для
+первичной настройки приложения и remote.
 
 ---
 
@@ -90,7 +99,9 @@ git commit -m "deploy web to production Amvera account"
 git push amvera master
 ```
 
-Merge `feature/web-kmp` → `master` PapaKarlo для Amvera **не обязателен**.
+Merge `feature/web-kmp` → `master` PapaKarlo для ручного первого деплоя **не
+обязателен**, но автоматический CD (`docs/sites-cd.md`) работает только по push
+в `master` (после настройки секретов).
 
 `nginx.conf` проксирует web-запросы на `goatfood.ru`.
 

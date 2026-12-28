@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rebuilds the web bundle and refreshes amvera/site with the fresh output.
-# After running this: git add -A && git commit -m "update" && git push amvera master
+# After running this: commit amvera/site/ on the release branch/PR.
+# On push to master, Publish sites workflow deploys automatically
+# (manual run: workflow_dispatch on master); see docs/sites-cd.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,4 +27,6 @@ rm -f "$SCRIPT_DIR/site/netlify.toml"
 find "$SCRIPT_DIR/site" -name "*.map" -delete
 
 echo "site/ updated. Next:"
-echo "  cd \"$SCRIPT_DIR\" && git add -A && git commit -m \"update\" && git push amvera master"
+echo "  git add amvera/site && git commit on the release branch/PR"
+echo "  On push to master, Publish sites workflow deploys automatically (or workflow_dispatch on master)."
+echo "  See docs/sites-cd.md"
