@@ -109,7 +109,9 @@ class FlashCallViewModelTest {
             runCurrent()
 
             viewModel.onAction(FlashCallState.Action.CallClick)
+            viewModel.onAction(FlashCallState.Action.CallClick)
 
+            assertTrue(viewModel.dataState.value.isCallLoading)
             assertEquals(
                 listOf(CALL_PHONE),
                 viewModel.events.value
@@ -127,8 +129,10 @@ class FlashCallViewModelTest {
             val viewModel = createViewModel()
 
             viewModel.onAction(initAction())
+            viewModel.onAction(FlashCallState.Action.CallClick)
             runCurrent()
 
+            assertFalse(viewModel.dataState.value.isCallLoading)
             assertEquals(1, updateNotificationCount)
             assertTrue(
                 viewModel.events.value.contains(FlashCallState.Event.NavigateBackToProfile),
@@ -146,12 +150,14 @@ class FlashCallViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(initAction())
             runCurrent()
+            viewModel.onAction(FlashCallState.Action.CallClick)
             advanceTimeBy(20_000)
             runCurrent()
 
             viewModel.onAction(FlashCallState.Action.SmsClick)
             runCurrent()
 
+            assertFalse(viewModel.dataState.value.isCallLoading)
             verifySuspend { authRepo.resendCode() }
             assertEquals(
                 FlashCallState.Event.NavigateToConfirm(PHONE_NUMBER),
@@ -170,16 +176,19 @@ class FlashCallViewModelTest {
             val viewModel = createViewModel()
             viewModel.onAction(initAction())
             runCurrent()
+            viewModel.onAction(FlashCallState.Action.CallClick)
 
             advanceTimeBy(300_000)
             runCurrent()
             viewModel.onAction(FlashCallState.Action.CallClick)
 
             assertTrue(viewModel.dataState.value.isTimeout)
-            assertTrue(
+            assertFalse(viewModel.dataState.value.isCallLoading)
+            assertEquals(
+                listOf(CALL_PHONE),
                 viewModel.events.value
                     .filterIsInstance<FlashCallState.Event.OpenDialer>()
-                    .isEmpty(),
+                    .map { it.phoneNumber },
             )
             assertEquals(1, analyticEvents.filterIsInstance<FlashCallTimeoutEvent>().size)
         }
@@ -191,9 +200,11 @@ class FlashCallViewModelTest {
             everySuspend { checkFlashCall() } throws TooManyRequestsException()
             val viewModel = createViewModel()
             viewModel.onAction(initAction())
+            viewModel.onAction(FlashCallState.Action.CallClick)
 
             runCurrent()
 
+            assertFalse(viewModel.dataState.value.isCallLoading)
             val event = analyticEvents.filterIsInstance<FlashCallErrorEvent>().single()
             assertEquals("error", event.params.single().key)
             assertEquals("TooManyRequests", event.params.single().value)

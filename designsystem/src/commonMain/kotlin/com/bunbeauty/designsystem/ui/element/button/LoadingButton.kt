@@ -22,12 +22,13 @@ import papakarlo.designsystem.generated.resources.preview_string
 
 @Composable
 fun LoadingButton(
-    textStringId: StringResource,
+    textStringId: StringResource? = null,
     isLoading: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
     hasShadow: Boolean = true,
+    text: String? = null,
 ) {
     Button(
         modifier = modifier
@@ -47,8 +48,12 @@ fun LoadingButton(
                 color = FoodDeliveryTheme.colors.mainColors.onDisabled,
             )
         } else {
+            val buttonText =
+                text ?: textStringId?.let {
+                    stringResource(it)
+                } ?: ""
             Text(
-                text = stringResource(textStringId),
+                text = buttonText,
                 style = FoodDeliveryTheme.typography.labelLarge.medium,
                 color =
                     if (isEnabled) {

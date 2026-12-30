@@ -48,7 +48,8 @@ class FlashCallViewModel(
         when (action) {
             is FlashCallState.Action.Init -> init(action)
             FlashCallState.Action.CallClick -> {
-                if (!dataState.isTimeout && !isCompleted) {
+                if (!dataState.isTimeout && !dataState.isCallLoading && !isCompleted) {
+                    setState { copy(isCallLoading = true) }
                     analyticService.sendEvent(event = FlashCallClickEvent())
                     addEvent { FlashCallState.Event.OpenDialer(dataState.callPhone) }
                 }
@@ -96,6 +97,7 @@ class FlashCallViewModel(
                     updateNotificationUseCase()
                     isCompleted = true
                     stopJobs()
+                    setState { copy(isCallLoading = false) }
                     finishAuthorization()
                 },
                 onError = ::handleException,
@@ -127,7 +129,7 @@ class FlashCallViewModel(
     }
 
     private fun startSmsFallback() {
-        setState { copy(isSmsLoading = true) }
+        setState { copy(isCallLoading = false, isSmsLoading = true) }
         sharedScope.launchSafe(
             block = {
                 resendCode()
@@ -165,6 +167,7 @@ class FlashCallViewModel(
     }
 
     private fun handleException(throwable: Throwable) {
+        setState { copy(isCallLoading = false) }
         val error =
             when (throwable) {
                 is TooManyRequestsException -> "TooManyRequests"
@@ -188,6 +191,7 @@ class FlashCallViewModel(
         timeoutJob?.cancel()
         setState {
             copy(
+                isCallLoading = false,
                 isTimeout = true,
                 isSmsLoading = false,
             )
