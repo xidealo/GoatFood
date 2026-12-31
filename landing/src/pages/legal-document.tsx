@@ -16,7 +16,7 @@ export default function LegalDocumentPage({ document }: LegalDocumentPageProps) 
     const ogDescriptionMeta = head.querySelector('meta[property="og:description"]');
     const ogUrlMeta = head.querySelector('meta[property="og:url"]');
     const pageTitle = `${document.title} | rabeat`;
-    const pageUrl = `https://www.goatfood.ru/${document.slug}`;
+    const pageUrl = `https://rabeat.ru/${document.slug}`;
 
     const previous = {
       title: head.title,
@@ -37,10 +37,10 @@ export default function LegalDocumentPage({ document }: LegalDocumentPageProps) 
     return () => {
       head.title = previous.title;
       descriptionMeta?.setAttribute('content', previous.description ?? '');
-      canonicalLink?.setAttribute('href', previous.canonical ?? 'https://www.goatfood.ru/');
+      canonicalLink?.setAttribute('href', previous.canonical ?? 'https://rabeat.ru/');
       ogTitleMeta?.setAttribute('content', previous.ogTitle ?? '');
       ogDescriptionMeta?.setAttribute('content', previous.ogDescription ?? '');
-      ogUrlMeta?.setAttribute('content', previous.ogUrl ?? 'https://www.goatfood.ru/');
+      ogUrlMeta?.setAttribute('content', previous.ogUrl ?? 'https://rabeat.ru/');
     };
   }, [document]);
 
