@@ -120,26 +120,29 @@
   gap: 10px;
 }
 
-.gf-logo-mark {
-  align-items: center;
-  background: var(--gf-accent);
-  border-radius: 5px;
-  color: var(--gf-dark-surface);
-  display: inline-flex;
-  font-family: var(--gf-font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
-  height: 32px;
-  justify-content: center;
-  letter-spacing: -0.06em;
-  transform: rotate(-6deg);
-  width: 32px;
+.gf-logo-icon {
+  display: block;
+  height: 40px;
+  width: auto;
 }
 
 .gf-logo-word {
-  font-size: 1.12rem;
+  color: var(--gf-dark-text);
+  font-size: 1.2rem;
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
+}
+
+.gf-logo-eat {
+  color: var(--gf-accent);
+}
+
+.gf-legal-header .gf-logo-word {
+  color: var(--gf-text);
+}
+
+.gf-legal-header .gf-logo-eat {
+  color: var(--gf-accent-strong);
 }
 
 .gf-nav {

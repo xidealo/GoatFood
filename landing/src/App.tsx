@@ -70,8 +70,8 @@ const geoRegions = [
 function Logo() {
   return (
     <span className="gf-logo" aria-label="RabEat">
-      <span className="gf-logo-mark" aria-hidden="true">r.</span>
-      <span className="gf-logo-word">RabEat</span>
+      <img src="/logo-icon.png" alt="" className="gf-logo-icon" width={295} height={367} />
+      <span className="gf-logo-word">Rab<span className="gf-logo-eat">Eat</span></span>
     </span>
   );
 }

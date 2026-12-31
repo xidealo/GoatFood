@@ -53,8 +53,8 @@ export default function LegalDocumentPage({ document }: LegalDocumentPageProps) 
           </Link>
           <a href="/" aria-label="RabEat — на главную">
             <span className="gf-logo">
-              <span className="gf-logo-mark" aria-hidden="true">r.</span>
-              <span className="gf-logo-word">RabEat</span>
+              <img src="/logo-icon.png" alt="" className="gf-logo-icon" width={295} height={367} />
+              <span className="gf-logo-word">Rab<span className="gf-logo-eat">Eat</span></span>
             </span>
           </a>
         </header>

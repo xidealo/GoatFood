@@ -32,14 +32,13 @@
   border-bottom-color: var(--gf-dark-line);
 }
 
-.gf-logo-mark {
-  border-radius: 9px;
+.gf-logo-icon {
   transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.gf-logo-link:hover .gf-logo-mark,
-.gf-footer-main > a:first-child:hover .gf-logo-mark {
-  transform: rotate(0) scale(1.06);
+.gf-logo-link:hover .gf-logo-icon,
+.gf-footer-main > a:first-child:hover .gf-logo-icon {
+  transform: translateY(-2px);
 }
 
 .gf-button {
