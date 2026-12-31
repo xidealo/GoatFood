@@ -24,7 +24,7 @@ export function HomeHero({ onContact }: HomeHeroProps) {
               <span className="gf-title-line"><span>для вашего ресторана</span></span>
             </h1>
             <p className="gf-hero-lede">
-              Запустим GoatFood под брендом вашего ресторана или кафе. Гости заказывают напрямую у вас,
+              Запустим rabeat под брендом вашего ресторана или кафе. Гости заказывают напрямую у вас,
               а администратор управляет заказами в удобной CRM.
             </p>
             <div className="gf-hero-actions">
@@ -61,7 +61,7 @@ export function HomeHero({ onContact }: HomeHeroProps) {
                 <img
                   className="gf-admin-phone"
                   src="/admin-orders.png"
-                  alt="Список заказов ресторана в приложении администратора GoatFood"
+                  alt="Список заказов ресторана в приложении администратора rabeat"
                   width="578"
                   height="1024"
                   loading="eager"

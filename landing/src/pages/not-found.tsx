@@ -25,7 +25,7 @@ export default function NotFound() {
     <main className="gf-page gf-not-found">
       <p className="gf-hero-badge">Ошибка 404</p>
       <h1>Страница не найдена</h1>
-      <p>Такой страницы нет. Вернитесь на главную, чтобы узнать о GoatFood.</p>
+      <p>Такой страницы нет. Вернитесь на главную, чтобы узнать о rabeat.</p>
       <a className="gf-button gf-button-primary" href="/">Вернуться на главную</a>
     </main>
   );
