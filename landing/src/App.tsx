@@ -25,7 +25,7 @@ const faqs = [
   {
     question: 'Это разработка приложения с нуля?',
     answer:
-      'Нет. rabeat — готовая платформа, которую мы настраиваем под ваш бренд. Поэтому не нужно оплачивать долгую разработку с нуля: мы брендируем продукт, добавляем меню и настраиваем сценарии заказа.',
+      'Нет. RabEat — готовая платформа, которую мы настраиваем под ваш бренд. Поэтому не нужно оплачивать долгую разработку с нуля: мы брендируем продукт, добавляем меню и настраиваем сценарии заказа.',
   },
   {
     question: 'Сколько стоит запуск и использование?',
@@ -43,9 +43,9 @@ const faqs = [
       'Да. Можно включить только самовывоз, только доставку или оба варианта. Режим можно менять под загрузку кухни и наличие курьеров, а ожидаемое время доставки гость увидит при оформлении заказа.',
   },
   {
-    question: 'Чем rabeat отличается от агрегатора?',
+    question: 'Чем RabEat отличается от агрегатора?',
     answer:
-      'rabeat — ваш собственный канал продаж, а не маркетплейс. Гость заказывает напрямую у вас через приложение или сайт под вашим брендом, а заказ попадает администратору ресторана.',
+      'RabEat — ваш собственный канал продаж, а не маркетплейс. Гость заказывает напрямую у вас через приложение или сайт под вашим брендом, а заказ попадает администратору ресторана.',
   },
 ];
 
@@ -69,9 +69,9 @@ const geoRegions = [
 
 function Logo() {
   return (
-    <span className="gf-logo" aria-label="rabeat">
+    <span className="gf-logo" aria-label="RabEat">
       <span className="gf-logo-mark" aria-hidden="true">r.</span>
-      <span className="gf-logo-word">rabeat</span>
+      <span className="gf-logo-word">RabEat</span>
     </span>
   );
 }
@@ -102,7 +102,7 @@ function ContactModal({ onClose }: ContactModalProps) {
 
     const data = {
       access_key: accessKey,
-      subject: 'Заявка rabeat',
+      subject: 'Заявка RabEat',
       name: (form.elements.namedItem('name') as HTMLInputElement).value,
       contact: (form.elements.namedItem('contact') as HTMLInputElement).value,
       email: (form.elements.namedItem('email') as HTMLInputElement).value,
@@ -196,7 +196,7 @@ function ContactModal({ onClose }: ContactModalProps) {
           <div className="gf-success" role="status">
             <h2 id="contact-title">Заявка отправлена</h2>
             <p id="contact-intro">
-              Спасибо! Мы свяжемся с вами в течение рабочего дня, чтобы обсудить ваш ресторан и показать rabeat.
+              Спасибо! Мы свяжемся с вами в течение рабочего дня, чтобы обсудить ваш ресторан и показать RabEat.
             </p>
             <button className="gf-button gf-button-primary" type="button" onClick={onClose}>
               Закрыть
@@ -293,7 +293,7 @@ function Header({ onContact }: HeaderProps) {
   return (
     <header className="gf-header">
       <div className="gf-container gf-header-inner">
-        <a href="#top" className="gf-logo-link" onClick={closeMenu} aria-label="rabeat — на главную">
+        <a href="#top" className="gf-logo-link" onClick={closeMenu} aria-label="RabEat — на главную">
           <Logo />
         </a>
 
@@ -461,7 +461,7 @@ function Home({ onContact }: HomeProps) {
         <div className="gf-section-head">
           <h2 id="launch-title">Запускаем без долгой разработки с нуля</h2>
           <p>
-            rabeat — готовая платформа. Мы настраиваем её под ваш бренд и процессы,
+            RabEat — готовая платформа. Мы настраиваем её под ваш бренд и процессы,
             а вы получаете понятный план запуска.
           </p>
         </div>
@@ -589,7 +589,7 @@ function Home({ onContact }: HomeProps) {
 
       <section className="gf-final gf-section" aria-labelledby="final-title">
         <div className="gf-container gf-final-grid">
-          <h2 id="final-title">Покажем rabeat на примере вашего ресторана</h2>
+          <h2 id="final-title">Покажем RabEat на примере вашего ресторана</h2>
           <div>
             <p>20 минут, чтобы разобраться в возможностях и понять, как запустить свой канал прямых заказов.</p>
             <button className="gf-button gf-button-primary" type="button" onClick={onContact}>
@@ -602,7 +602,7 @@ function Home({ onContact }: HomeProps) {
       <footer className="gf-footer">
         <div className="gf-container">
           <div className="gf-footer-main">
-            <a href="#top" aria-label="rabeat — наверх"><Logo /></a>
+            <a href="#top" aria-label="RabEat — наверх"><Logo /></a>
             <a href="mailto:shavl.mark@yandex.ru">shavl.mark@yandex.ru</a>
           </div>
           <div className="gf-footer-links">

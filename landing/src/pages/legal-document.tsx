@@ -15,7 +15,7 @@ export default function LegalDocumentPage({ document }: LegalDocumentPageProps) 
     const ogTitleMeta = head.querySelector('meta[property="og:title"]');
     const ogDescriptionMeta = head.querySelector('meta[property="og:description"]');
     const ogUrlMeta = head.querySelector('meta[property="og:url"]');
-    const pageTitle = `${document.title} | rabeat`;
+    const pageTitle = `${document.title} | RabEat`;
     const pageUrl = `https://rabeat.ru/${document.slug}`;
 
     const previous = {
@@ -51,10 +51,10 @@ export default function LegalDocumentPage({ document }: LegalDocumentPageProps) 
           <Link href="/" className="gf-legal-back">
             <ArrowLeft size={17} aria-hidden="true" /> На главную
           </Link>
-          <a href="/" aria-label="rabeat — на главную">
+          <a href="/" aria-label="RabEat — на главную">
             <span className="gf-logo">
               <span className="gf-logo-mark" aria-hidden="true">r.</span>
-              <span className="gf-logo-word">rabeat</span>
+              <span className="gf-logo-word">RabEat</span>
             </span>
           </a>
         </header>
