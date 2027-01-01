@@ -12,6 +12,7 @@ interface FlashCallState {
         val callPhone: String = "",
         val callPhonePretty: String = "",
         val smsSeconds: Int = 20,
+        val isCallLoading: Boolean = false,
         val isSmsLoading: Boolean = false,
         val isTimeout: Boolean = false,
     ) : BaseViewDataState {

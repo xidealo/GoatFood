@@ -25,7 +25,7 @@ import com.bunbeauty.core.model.SuccessLoginDirection
 import com.bunbeauty.designsystem.theme.FoodDeliveryTheme
 import com.bunbeauty.designsystem.ui.LocalBottomBarPadding
 import com.bunbeauty.designsystem.ui.element.FoodDeliveryScaffold
-import com.bunbeauty.designsystem.ui.element.button.MainButton
+import com.bunbeauty.designsystem.ui.element.button.LoadingButton
 import com.bunbeauty.designsystem.ui.element.button.TextButton
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -164,9 +164,10 @@ private fun FlashCallActions(
                 color = FoodDeliveryTheme.colors.mainColors.error,
             )
         }
-        MainButton(
+        LoadingButton(
             text = stringResource(Res.string.action_flash_call, viewState.callPhonePretty),
-            enabled = !viewState.isTimeout,
+            isLoading = viewState.isCallLoading,
+            isEnabled = !viewState.isTimeout,
             onClick = { onAction(FlashCallState.Action.CallClick) },
         )
         val smsButtonText =
